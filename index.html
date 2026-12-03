@@ -92,6 +92,7 @@
       <button data-tab="tree" role="tab">Tree data</button>
       <button data-tab="detail" role="tab">Master / detail</button>
       <button data-tab="models" role="tab">Models</button>
+      <button data-tab="classes" role="tab">Classes</button>
     </nav>
 
     <section class="panel on" id="panel-simple">
@@ -242,6 +243,38 @@
     render: (p) =&gt; '&lt;span class="badge ' + statusClass[p.value] + '"&gt;' + p.value + '&lt;/span&gt;' },
   { id: 'actions', header: 'Actions', width: 120, sortable: false, filter: false,
     render: (p) =&gt; '&lt;span class="row-actions"&gt;eye, pencil, download&lt;/span&gt;' },
+]</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-classes">
+      <div class="controls">
+        <span class="hint" id="classAction">Class name, parent class, BKM, model status, updated by, last updated date, and view and edit actions.</span>
+      </div>
+      <div class="simple-host" id="classesGrid"></div>
+      <div class="info">
+        <div class="card">
+          <h3>What this example shows</h3>
+          <ul>
+            <li><b>Class Name</b> and <b>Parent Class:</b> a class and the class it inherits from. A blank parent is a root class</li>
+            <li><b>BKM:</b> the best known method for that class, when one is assigned</li>
+            <li><b>Model Status:</b> Draft, In review, Published, or Retired</li>
+            <li><b>Updated By</b> and <b>Last Updated Date:</b> who last changed the class, newest first</li>
+            <li><b>Actions:</b> an eye to view and a pencil to edit. The line above the grid names the class you clicked</li>
+          </ul>
+        </div>
+        <div class="card" style="grid-column: span 2; min-width: 0">
+          <h3>The columns</h3>
+<pre class="code">columns: [
+  { field: 'name',    header: 'Class Name', flex: 1, minWidth: 180 },
+  { field: 'parent',  header: 'Parent Class', width: 170, filter: 'set' },
+  { field: 'bkm',     header: 'BKM', width: 200 },
+  { field: 'status',  header: 'Model Status', width: 150, filter: 'set' },
+  { field: 'updatedBy', header: 'Updated By', width: 170, filter: 'set' },
+  { field: 'updated', header: 'Last Updated Date', type: 'date', width: 180, sort: 'desc' },
+  { id: 'actions', header: 'Actions', width: 90, sortable: false, filter: false,
+    render: (p) =&gt; '&lt;span class="row-actions"&gt;eye, pencil&lt;/span&gt;' },
 ]</pre>
         </div>
       </div>
@@ -755,6 +788,57 @@
       }
     }, true);
 
+    // ---------- Classes example ----------
+    const classRows = [
+      { id: 1,  name: 'Item',            parent: '',          bkm: '',                        status: 'Published', updatedBy: 'Avery Chen',      updated: '2025-11-02' },
+      { id: 2,  name: 'Part',            parent: 'Item',      bkm: 'Material selection',      status: 'Published', updatedBy: 'Jordan Patel',    updated: '2026-02-18' },
+      { id: 3,  name: 'Assembly',        parent: 'Part',      bkm: 'Torque sequence',         status: 'Published', updatedBy: 'Sam Okafor',      updated: '2026-03-01' },
+      { id: 4,  name: 'Purchased Part',  parent: 'Part',      bkm: 'Supplier qualification',  status: 'In review', updatedBy: 'Riley Novak',     updated: '2026-03-09' },
+      { id: 5,  name: 'Raw Material',    parent: 'Part',      bkm: 'Incoming inspection',     status: 'Published', updatedBy: 'Casey Moreau',    updated: '2026-01-14' },
+      { id: 6,  name: 'Document',        parent: 'Item',      bkm: '',                        status: 'Published', updatedBy: 'Morgan Silva',    updated: '2025-10-22' },
+      { id: 7,  name: 'Specification',   parent: 'Document',  bkm: 'Revision control',        status: 'Published', updatedBy: 'Taylor Brooks',   updated: '2026-02-04' },
+      { id: 8,  name: 'Work Instruction', parent: 'Document', bkm: 'Shop-floor review',       status: 'Draft',     updatedBy: 'Jamie Lindqvist', updated: '2026-03-11' },
+      { id: 9,  name: 'Change Notice',   parent: 'Document',  bkm: 'Approval routing',        status: 'Published', updatedBy: 'Quinn Adeyemi',   updated: '2026-01-28' },
+      { id: 10, name: 'Equipment',       parent: 'Item',      bkm: 'Calibration',             status: 'Published', updatedBy: 'Drew Tanaka',     updated: '2025-12-16' },
+      { id: 11, name: 'Tool',            parent: 'Equipment', bkm: 'Wear inspection',         status: 'In review', updatedBy: 'Alex Romero',     updated: '2026-02-27' },
+      { id: 12, name: 'Facility',        parent: 'Item',      bkm: '',                        status: 'Retired',   updatedBy: 'Robin Kowalski',  updated: '2025-09-03' },
+      { id: 13, name: 'Product',         parent: 'Assembly',  bkm: 'Launch checklist',        status: 'Draft',     updatedBy: 'Avery Chen',      updated: '2026-03-12' },
+      { id: 14, name: 'Software Item',   parent: 'Item',      bkm: 'Release checklist',       status: 'In review', updatedBy: 'Jordan Patel',    updated: '2026-02-20' },
+      { id: 15, name: 'Service',         parent: 'Item',      bkm: '',                        status: 'Draft',     updatedBy: 'Sam Okafor',      updated: '2026-01-07' },
+    ];
+    const classColumns = [
+      { field: 'name', header: 'Class Name', flex: 1, minWidth: 180 },
+      { field: 'parent', header: 'Parent Class', width: 170, filter: 'set' },
+      { field: 'bkm', header: 'BKM', width: 210 },
+      { field: 'status', header: 'Model Status', width: 150, filter: 'set',
+        render: (p) => (p.value ? '<span class="badge ' + MODEL_STATUS_CLASS[p.value] + '">' + escapeHtml(p.value) + '</span>' : '') },
+      { field: 'updatedBy', header: 'Updated By', width: 170, filter: 'set' },
+      { field: 'updated', header: 'Last Updated Date', type: 'date', width: 180, sort: 'desc' },
+      { id: 'actions', header: 'Actions', width: 96, sortable: false, filter: false, groupable: false, pivotable: false,
+        render: (p) => '<span class="row-actions">' + modelActionButton('view', 'View', p.data.id, MODEL_ICON_EYE) + modelActionButton('edit', 'Edit', p.data.id, MODEL_ICON_PENCIL) + '</span>' },
+    ];
+    let classes = null;
+    function createClasses() {
+      if (classes) return;
+      classes = new LatticeGrid('#classesGrid', {
+        columns: classColumns, rows: classRows, rowId: (r) => r.id, theme,
+        toolbar: { quickFilter: true }, groupPanel: false, sideBar: false, statusBar: true,
+        columnMenu: false, contextMenu: false, rangeSelection: false, fillHandle: false, readOnly: true,
+      });
+      window.classesGrid = classes;
+    }
+    document.getElementById('panel-classes').addEventListener('mousedown', (e) => {
+      const btn = e.target.closest && e.target.closest('[data-model-action]');
+      if (!btn || !classes) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const row = classes.getRows().find((r) => String(r.id) === btn.dataset.id);
+      if (!row) return;
+      const verb = btn.dataset.modelAction === 'edit' ? 'Edit' : 'View';
+      const parent = row.parent ? 'parent ' + row.parent : 'root class';
+      document.getElementById('classAction').textContent = verb + '  ' + row.name + '  (' + parent + ')';
+    }, true);
+
     // ---------- tabs & theme ----------
     document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
       document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('on', x === b));
@@ -762,10 +846,11 @@
       if (b.dataset.tab === 'tree') safely('treeGrid', createTree);
       if (b.dataset.tab === 'detail') safely('detailGrid', createDetail);
       if (b.dataset.tab === 'models') safely('modelsGrid', createModels);
+      if (b.dataset.tab === 'classes') safely('classesGrid', createClasses);
     }));
     function applyTheme() {
       document.documentElement.dataset.theme = theme;
-      [simple, sales, tree, detail, models].forEach((g) => g && g.setTheme(theme));
+      [simple, sales, tree, detail, models, classes].forEach((g) => g && g.setTheme(theme));
     }
     document.getElementById('theme').addEventListener('click', () => { theme = theme === 'dark' ? 'light' : 'dark'; applyTheme(); });
     applyTheme();
