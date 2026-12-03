@@ -45,6 +45,13 @@
     .badge.Processing { background: #fef9c3; color: #854d0e; }
     .badge.Cancelled { background: #fee2e2; color: #991b1b; }
     .badge.Returned { background: #ede9fe; color: #5b21b6; }
+    .badge.draft { background: #e2e8f0; color: #334155; }
+    .badge.review { background: #fef9c3; color: #854d0e; }
+    .badge.published { background: #dcfce7; color: #166534; }
+    .badge.retired { background: #fee2e2; color: #991b1b; }
+    .row-actions { display: inline-flex; gap: 6px; align-items: center; }
+    .row-action { font: inherit; font-size: 12px; font-weight: 600; height: 24px; padding: 0 8px; border-radius: 5px; border: 1px solid var(--card-border); background: var(--card-bg); color: var(--page-fg); cursor: pointer; }
+    .row-action:hover { border-color: var(--accent); color: var(--accent); }
     .stars { color: #f59e0b; letter-spacing: 1px; }
     .stars i { color: #cbd5e1; font-style: normal; }
     .neg { color: #dc2626; }
@@ -83,6 +90,7 @@
       <button data-tab="sales" role="tab">Sales analytics</button>
       <button data-tab="tree" role="tab">Tree data</button>
       <button data-tab="detail" role="tab">Master / detail</button>
+      <button data-tab="models" role="tab">Models</button>
     </nav>
 
     <section class="panel on" id="panel-simple">
@@ -203,6 +211,39 @@
         <span style="color:var(--page-muted)">Click ▶ on a customer to open a nested grid of their orders. The detail grids are full Lattice Grid instances.</span>
       </div>
       <div class="grid-host" id="detailGrid"></div>
+    </section>
+
+    <section class="panel" id="panel-models">
+      <div class="controls">
+        <span class="hint" id="modelAction">Prefix, title, version, author, last updated date, model status, and an actions column.</span>
+      </div>
+      <div class="simple-host" id="modelsGrid"></div>
+      <div class="info">
+        <div class="card">
+          <h3>What this example shows</h3>
+          <ul>
+            <li><b>Prefix, Title, Author:</b> text columns. Author and model status use a checkbox filter (<b>All</b>)</li>
+            <li><b>Version:</b> sorts as a version (1.10 comes after 1.9), including a <kbd>-beta</kbd> suffix</li>
+            <li><b>Last Updated Date:</b> a date column, newest first</li>
+            <li><b>Model Status:</b> Draft, In review, Published, or Retired, shown as a badge</li>
+            <li><b>Actions:</b> View and Edit on each row. The line above the grid names the row you clicked</li>
+          </ul>
+        </div>
+        <div class="card" style="grid-column: span 2; min-width: 0">
+          <h3>The columns</h3>
+<pre class="code">columns: [
+  { field: 'prefix',  header: 'Prefix', width: 110, filter: 'set' },
+  { field: 'title',   header: 'Title', flex: 1, minWidth: 180 },
+  { field: 'version', header: 'Version', width: 120, comparator: cmpVersion },
+  { field: 'author',  header: 'Author', width: 170, filter: 'set' },
+  { field: 'updated', header: 'Last Updated Date', type: 'date', width: 180, sort: 'desc' },
+  { field: 'status',  header: 'Model Status', width: 140, filter: 'set',
+    render: (p) =&gt; '&lt;span class="badge ' + statusClass[p.value] + '"&gt;' + p.value + '&lt;/span&gt;' },
+  { id: 'actions', header: 'Actions', width: 150, sortable: false, filter: false,
+    render: (p) =&gt; '&lt;span class="row-actions"&gt;…View…Edit…&lt;/span&gt;' },
+]</pre>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -631,16 +672,84 @@
     document.getElementById('simpleReset').addEventListener('click', () => { togglePicker(false); safely('simpleGrid', createSimple);
       const w = document.getElementById('simpleWrap'); w.setAttribute('aria-pressed', 'true'); w.classList.add('on'); w.textContent = 'Wrap text: On'; });
 
+    // ---------- Models example ----------
+    const MODEL_STATUS_CLASS = { Draft: 'draft', 'In review': 'review', Published: 'published', Retired: 'retired' };
+    function cmpVersion(a, b) {
+      const parts = (v) => String(v == null ? '' : v).split(/[.-]/).map((x) => (/^\d+$/.test(x) ? +x : x));
+      const pa = parts(a), pb = parts(b);
+      const n = Math.max(pa.length, pb.length);
+      for (let i = 0; i < n; i++) {
+        const x = pa[i], y = pb[i];
+        if (x === y) continue;
+        if (x == null) return typeof y === 'string' ? 1 : -1;
+        if (y == null) return typeof x === 'string' ? -1 : 1;
+        if (typeof x === 'number' && typeof y === 'number') return x - y;
+        if (typeof x === 'number') return -1;
+        if (typeof y === 'number') return 1;
+        return String(x).localeCompare(String(y));
+      }
+      return 0;
+    }
+    const modelRows = [
+      { id: 1,  prefix: 'CUST', title: 'Customer',        version: '3.2.0',      author: 'Avery Chen',      updated: '2026-02-18', status: 'Published' },
+      { id: 2,  prefix: 'ORD',  title: 'Sales Order',     version: '2.8.1',      author: 'Jordan Patel',    updated: '2026-03-01', status: 'Published' },
+      { id: 3,  prefix: 'INV',  title: 'Invoice',         version: '4.0.0',      author: 'Sam Okafor',      updated: '2026-01-22', status: 'In review' },
+      { id: 4,  prefix: 'PRD',  title: 'Product',         version: '1.10.0',     author: 'Riley Novak',     updated: '2025-11-30', status: 'Published' },
+      { id: 5,  prefix: 'SHP',  title: 'Shipment',        version: '1.4.0',      author: 'Casey Moreau',    updated: '2026-02-04', status: 'Draft' },
+      { id: 6,  prefix: 'PAY',  title: 'Payment',         version: '2.1.3',      author: 'Morgan Silva',    updated: '2025-12-14', status: 'Published' },
+      { id: 7,  prefix: 'VND',  title: 'Vendor',          version: '1.0.2',      author: 'Taylor Brooks',   updated: '2026-03-09', status: 'Draft' },
+      { id: 8,  prefix: 'EMP',  title: 'Employee',        version: '5.1.0',      author: 'Jamie Lindqvist', updated: '2026-01-08', status: 'Published' },
+      { id: 9,  prefix: 'LOC',  title: 'Location',        version: '1.3.0',      author: 'Quinn Adeyemi',   updated: '2025-10-19', status: 'Retired' },
+      { id: 10, prefix: 'TKT',  title: 'Support Ticket',  version: '2.0.0-beta', author: 'Drew Tanaka',     updated: '2026-03-12', status: 'In review' },
+      { id: 11, prefix: 'AST',  title: 'Asset',           version: '1.6.2',      author: 'Alex Romero',     updated: '2026-02-27', status: 'Published' },
+      { id: 12, prefix: 'CNT',  title: 'Contract',        version: '3.0.1',      author: 'Robin Kowalski',  updated: '2025-09-03', status: 'Retired' },
+      { id: 13, prefix: 'PRD',  title: 'Product Catalog', version: '1.9.4',      author: 'Riley Novak',     updated: '2025-08-21', status: 'Retired' },
+      { id: 14, prefix: 'ORD',  title: 'Return Order',    version: '1.2.0',      author: 'Jordan Patel',    updated: '2026-02-11', status: 'In review' },
+      { id: 15, prefix: 'CUST', title: 'Customer Address', version: '2.0.0',     author: 'Avery Chen',      updated: '2026-03-04', status: 'Draft' },
+    ];
+    const modelColumns = [
+      { field: 'prefix', header: 'Prefix', width: 110, filter: 'set' },
+      { field: 'title', header: 'Title', flex: 1, minWidth: 180 },
+      { field: 'version', header: 'Version', width: 120, comparator: cmpVersion },
+      { field: 'author', header: 'Author', width: 170, filter: 'set' },
+      { field: 'updated', header: 'Last Updated Date', type: 'date', width: 180, sort: 'desc' },
+      { field: 'status', header: 'Model Status', width: 150, filter: 'set',
+        render: (p) => (p.value ? '<span class="badge ' + MODEL_STATUS_CLASS[p.value] + '">' + escapeHtml(p.value) + '</span>' : '') },
+      { id: 'actions', header: 'Actions', width: 150, sortable: false, filter: false, groupable: false, pivotable: false,
+        render: (p) => '<span class="row-actions"><button type="button" class="row-action" data-model-action="view" data-id="' + p.data.id + '">View</button><button type="button" class="row-action" data-model-action="edit" data-id="' + p.data.id + '">Edit</button></span>' },
+    ];
+    let models = null;
+    function createModels() {
+      if (models) return;
+      models = new LatticeGrid('#modelsGrid', {
+        columns: modelColumns, rows: modelRows, rowId: (r) => r.id, theme,
+        toolbar: { quickFilter: true }, groupPanel: false, sideBar: false, statusBar: true,
+        columnMenu: false, contextMenu: false, rangeSelection: false, fillHandle: false, readOnly: true,
+      });
+      window.modelsGrid = models;
+    }
+    document.getElementById('panel-models').addEventListener('mousedown', (e) => {
+      const btn = e.target.closest && e.target.closest('[data-model-action]');
+      if (!btn || !models) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const row = models.getRows().find((r) => String(r.id) === btn.dataset.id);
+      if (!row) return;
+      const verb = btn.dataset.modelAction === 'edit' ? 'Edit' : 'View';
+      document.getElementById('modelAction').textContent = verb + '  ' + row.prefix + ' — ' + row.title + '  (v' + row.version + ')';
+    }, true);
+
     // ---------- tabs & theme ----------
     document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
       document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('on', x === b));
       document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('on', p.id === 'panel-' + b.dataset.tab));
       if (b.dataset.tab === 'tree') safely('treeGrid', createTree);
       if (b.dataset.tab === 'detail') safely('detailGrid', createDetail);
+      if (b.dataset.tab === 'models') safely('modelsGrid', createModels);
     }));
     function applyTheme() {
       document.documentElement.dataset.theme = theme;
-      [simple, sales, tree, detail].forEach((g) => g && g.setTheme(theme));
+      [simple, sales, tree, detail, models].forEach((g) => g && g.setTheme(theme));
     }
     document.getElementById('theme').addEventListener('click', () => { theme = theme === 'dark' ? 'light' : 'dark'; applyTheme(); });
     applyTheme();

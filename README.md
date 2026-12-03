@@ -548,14 +548,16 @@ python3 -m http.server 8000      # any static web server works
 # open http://localhost:8000
 ```
 
-The demo has four tabs:
+The demo has five tabs:
 
 - **Simple**: a pared-down grid with only movable columns, column filters, sorting, row drag-and-drop and a
   show/hide columns picker, a wrapped Notes column with a Wrap text on/off button, and a Paging on/off button. Its configuration is shown on the page.
 - **Sales analytics**: everything turned on, up to 100,000 rows.
 - **Tree data**: an org chart.
-- **Master / detail**: customers with nested order grids. The grids are also exposed as
-`window.simpleGrid` and `window.salesGrid`, so you can try the API from the browser console.
+- **Master / detail**: customers with nested order grids.
+- **Models**: prefix, title, version, author, last updated date, model status, and a View / Edit actions column.
+
+The grids are also exposed as `window.simpleGrid`, `window.salesGrid`, and `window.modelsGrid`, so you can try the API from the browser console.
 
 ---
 
