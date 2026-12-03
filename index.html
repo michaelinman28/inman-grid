@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lattice Grid Demo</title>
-  <link rel="stylesheet" href="lattice-grid.css?v=1.5.1">
+  <link rel="stylesheet" href="lattice-grid.css?v=1.6.0">
   <style>
     :root {
       --page-bg: #eef1f5; --page-fg: #1f2430; --page-muted: #5b6474; --card-bg: #ffffff; --card-border: #d9dee5; --accent: #2563eb;
@@ -94,6 +94,7 @@
       <button data-tab="models" role="tab">Models</button>
       <button data-tab="classes" role="tab">Classes</button>
       <button data-tab="properties" role="tab">Properties</button>
+      <button data-tab="advanced" role="tab">Advanced filter</button>
     </nav>
 
     <section class="panel on" id="panel-simple">
@@ -321,15 +322,25 @@
         </div>
       </div>
     </section>
+
+    <section class="panel" id="panel-advanced">
+      <div class="controls">
+        <button type="button" id="advExAnd">USA and open</button>
+        <button type="button" id="advExOr">Savings or brokerage</button>
+        <button type="button" id="advExParen">Large or newer</button>
+      </div>
+      <p class="hint" style="margin:0 0 10px">Syntax: [Column] = "text", [Balance] &gt; 1000, [Opened] &gt;= "2021-01-01", contains, starts with, ends with, blank, not blank, AND, OR, and parentheses.</p>
+      <div class="simple-host" id="advGrid"></div>
+    </section>
   </main>
 
-  <script src="lattice-grid.js?v=1.5.1"></script>
+  <script src="lattice-grid.js?v=1.6.0"></script>
   <script>
   (function () {
     'use strict';
     // The demo needs the matching library version. A cached older lattice-grid.js would otherwise
     // break the page, so say so plainly instead of failing silently.
-    const NEEDED = '1.5.1';
+    const NEEDED = '1.6.0';
     if (typeof LatticeGrid === 'undefined' || LatticeGrid.version !== NEEDED) {
       const msg = document.createElement('div');
       msg.setAttribute('role', 'alert');
@@ -923,6 +934,56 @@
       document.getElementById('propertyAction').textContent = verb + '  ' + row.code + '  (' + row.source + ' → ' + row.destination + ', ' + row.cardinality + ')';
     }, true);
 
+    // ---------- Advanced filter example ----------
+    const accountRows = [
+      { id: 1, customer: 'Ava Nguyen', account: 'Checking', country: 'USA', balance: 2450.18, opened: '2019-03-12', status: 'Open' },
+      { id: 2, customer: 'Liam Ortiz', account: 'Savings', country: 'USA', balance: 18420, opened: '2021-07-01', status: 'Open' },
+      { id: 3, customer: 'Sofia Berg', account: 'Checking', country: 'Sweden', balance: 890.5, opened: '2018-11-20', status: 'Frozen' },
+      { id: 4, customer: 'Noah Kim', account: 'Brokerage', country: 'South Korea', balance: 55210.75, opened: '2022-01-15', status: 'Open' },
+      { id: 5, customer: 'Emma Rossi', account: 'Savings', country: 'Italy', balance: 3200, opened: '2020-05-09', status: 'Closed' },
+      { id: 6, customer: 'Jonah Blake', account: 'Checking', country: 'USA', balance: 120.4, opened: '2023-02-28', status: 'Open' },
+      { id: 7, customer: 'Mia Patel', account: 'Credit', country: 'UK', balance: -540.22, opened: '2017-08-03', status: 'Open' },
+      { id: 8, customer: 'Lucas Meyer', account: 'Brokerage', country: 'Germany', balance: 12890, opened: '2019-12-01', status: 'Frozen' },
+      { id: 9, customer: 'Chloe Martin', account: 'Savings', country: 'France', balance: 7600, opened: '2021-04-18', status: 'Open' },
+      { id: 10, customer: 'Ethan Brooks', account: 'Checking', country: 'Canada', balance: 410.75, opened: '2020-09-30', status: 'Closed' },
+      { id: 11, customer: 'Hannah Cole', account: 'Savings', country: 'USA', balance: 990, opened: '2016-01-22', status: 'Open' },
+      { id: 12, customer: 'Owen Sato', account: 'Brokerage', country: 'Japan', balance: 22040, opened: '2024-06-11', status: 'Open' },
+      { id: 13, customer: 'Isla Costa', account: 'Credit', country: 'Brazil', balance: -88.1, opened: '2022-10-05', status: 'Frozen' },
+      { id: 14, customer: 'Leo Berg', account: 'Checking', country: 'Sweden', balance: 15000, opened: '2015-05-14', status: 'Closed' },
+      { id: 15, customer: 'Nora Diaz', account: 'Savings', country: 'Mexico', balance: null, opened: '2023-08-19', status: 'Open' },
+      { id: 16, customer: 'Samir Haddad', account: 'Checking', country: 'USA', balance: 6400, opened: '2018-02-07', status: '' },
+    ];
+    const accountColumns = [
+      { field: 'customer', header: 'Customer', width: 170 },
+      { field: 'account', header: 'Account', width: 130 },
+      { field: 'country', header: 'Country', width: 140 },
+      { field: 'balance', header: 'Balance', type: 'number', width: 130, format: money },
+      { field: 'opened', header: 'Opened', type: 'date', width: 130 },
+      { field: 'status', header: 'Status', width: 120 },
+    ];
+    let adv = null;
+    function createAdvanced() {
+      if (adv) return;
+      adv = new LatticeGrid('#advGrid', {
+        columns: accountColumns, rows: accountRows, rowId: (r) => r.id, theme,
+        advancedFilter: true, floatingFilters: false, groupPanel: false, toolbar: false,
+        sideBar: false, columnMenu: false, contextMenu: false, rangeSelection: false,
+        fillHandle: false, readOnly: true, statusBar: true,
+      });
+      window.advGrid = adv;
+    }
+    const ADV_EXAMPLES = {
+      advExAnd: '[Country] = "USA" AND [Status] = "Open"',
+      advExOr: '[Account] = "Savings" OR [Account] = "Brokerage"',
+      advExParen: '([Balance] >= 10000 OR [Opened] >= "2021-01-01") AND [Status] != "Closed"',
+    };
+    Object.keys(ADV_EXAMPLES).forEach((id) => {
+      document.getElementById(id).addEventListener('click', () => {
+        safely('advGrid', createAdvanced);
+        if (adv) adv.setAdvancedFilter(ADV_EXAMPLES[id]);
+      });
+    });
+
     // ---------- tabs & theme ----------
     document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
       document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('on', x === b));
@@ -932,10 +993,11 @@
       if (b.dataset.tab === 'models') safely('modelsGrid', createModels);
       if (b.dataset.tab === 'classes') safely('classesGrid', createClasses);
       if (b.dataset.tab === 'properties') safely('propertiesGrid', createProperties);
+      if (b.dataset.tab === 'advanced') safely('advGrid', createAdvanced);
     }));
     function applyTheme() {
       document.documentElement.dataset.theme = theme;
-      [simple, sales, tree, detail, models, classes, properties].forEach((g) => g && g.setTheme(theme));
+      [simple, sales, tree, detail, models, classes, properties, adv].forEach((g) => g && g.setTheme(theme));
     }
     document.getElementById('theme').addEventListener('click', () => { theme = theme === 'dark' ? 'light' : 'dark'; applyTheme(); });
     applyTheme();

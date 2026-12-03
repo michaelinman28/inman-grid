@@ -105,6 +105,7 @@ Sorting, filtering and resizing are on for every column. Switch them off per col
 | `masterDetail: true` | Expandable detail panel under each row (with `detailRenderer`) |
 | `readOnly: true` | Turns off all editing, even for columns marked `editable` |
 | `wrapText: true` | Wrap long text onto several lines (rows grow to fit) in every plain-text column. Or set `wrap: true` on single columns |
+| `advancedFilter: true` | One filter for the whole grid. Example: `[Country] = "USA" AND [Balance] > 1000`. See [Filtering](#filtering) |
 
 **Per column.** These are set in each column definition. See [Defining columns](#defining-columns).
 They include `editable`, `filter`, `aggregate`, `sparkline`, `pinned`, `render`, `format` and `validate`.
@@ -270,6 +271,7 @@ columns: [
 | `totalsRow` | `false` | Pinned totals row |
 | `pagination` / `pageSize` | `false` / `100` | Paging. See [Paging](#paging) |
 | `externalFilter(row)` | – | Your own filter function: return `false` to hide a row |
+| `advancedFilter` | `false` | Show the advanced filter bar (one expression for every column) |
 | `rowClass(row)` | – | Extra CSS class for a row |
 | `exportFileName` | `'export'` | File name for CSV/Excel downloads |
 
@@ -293,6 +295,9 @@ the sort. From code: `grid.setSort([{ id: 'age', dir: 'desc' }, { id: 'name', di
 - **Clearing.** Every typed filter box (under the headers, in the filter popup and side panel, and the Quick Filter
   and Find boxes) shows a **×** once it has text. Click it, or press Esc, to clear that box and its filter.
 - **Quick filter.** The toolbar search box matches across all columns. From code: `grid.setQuickFilter('text')`.
+- **Advanced filter.** `advancedFilter: true` adds one expression for the whole grid, combined with the filters above.
+  `[Country] = "USA" AND [Opened] >= "2021-01-01"`. The Builder button edits the same expression.
+  From code: `grid.setAdvancedFilter(text)` and `grid.getAdvancedFilter()`.
 - **From code:** `grid.setFilter('age', { type: 'number', op: 'gt', value: 30 })`,
   `grid.setFilter('city', { type: 'set', values: ['London', 'Paris'] })` or `grid.clearFilters()`.
 
@@ -447,7 +452,7 @@ choice is included in `getState()` / `setState()`.
 ### Saving and restoring the layout
 
 ```js
-const state = grid.getState();                        // columns, widths, order, wrapping, sort, filters, grouping, pivot, paging
+const state = grid.getState();                        // columns, widths, order, wrapping, sort, filters, advanced filter, grouping, pivot, paging
 localStorage.setItem('myGrid', JSON.stringify(state));
 grid.setState(JSON.parse(localStorage.getItem('myGrid')));
 ```
@@ -465,7 +470,7 @@ changes.
 | Area | Methods |
 |---|---|
 | Data | `setRows(rows)`, `getRows()`, `addRows(rows)`, `removeRows(ids \| fn)`, `updateRows(partials)`, `refresh()` |
-| Sort / filter | `setSort(list)`, `setFilter(colId, model)`, `getFilterModel()`, `setFilterModel(model)`, `clearFilters()`, `setQuickFilter(text)` |
+| Sort / filter | `setSort(list)`, `setFilter(colId, model)`, `getFilterModel()`, `setFilterModel(model)`, `clearFilters()`, `setQuickFilter(text)`, `setAdvancedFilter(text)`, `getAdvancedFilter()` |
 | Find | `setFind(text)`, `findNext(1 \| -1)` |
 | Grouping / pivot | `groupBy(ids)`, `setGroupPanel(bool)`, `pivotBy(ids)`, `setPivotMode(bool)`, `setAggregate(colId, fn)`, `expandAll()`, `collapseAll()`, `toggleExpand(node)`, `toggleDetail(node)` |
 | Selection | `selectAll()`, `deselectAll()`, `getSelectedRows()` |
@@ -548,7 +553,7 @@ python3 -m http.server 8000      # any static web server works
 # open http://localhost:8000
 ```
 
-The demo has seven tabs:
+The demo has eight tabs:
 
 - **Simple**: a pared-down grid with only movable columns, column filters, sorting, row drag-and-drop and a
   show/hide columns picker, a wrapped Notes column with a Wrap text on/off button, and a Paging on/off button. Its configuration is shown on the page.
@@ -558,8 +563,9 @@ The demo has seven tabs:
 - **Models**: prefix, title, version, author, last updated date, model status, and view, edit, and download icons.
 - **Classes**: class name, parent class, BKM, model status, updated by, last updated date, and view and edit icons.
 - **Properties**: property code, BKM, property type, source and destination class, cardinality, model status, last updated date, and view and edit icons.
+- **Advanced filter**: a short accounts table with one expression for the whole grid, for example `[Country] = "USA" AND [Status] = "Open"`, plus a builder for AND/OR groups.
 
-The grids are also exposed as `window.simpleGrid`, `window.salesGrid`, `window.modelsGrid`, `window.classesGrid`, and `window.propertiesGrid`, so you can try the API from the browser console.
+The grids are also exposed as `window.simpleGrid`, `window.salesGrid`, `window.modelsGrid`, `window.classesGrid`, `window.propertiesGrid`, and `window.advGrid`, so you can try the API from the browser console.
 
 ---
 
