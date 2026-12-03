@@ -548,7 +548,7 @@ python3 -m http.server 8000      # any static web server works
 # open http://localhost:8000
 ```
 
-The demo has six tabs:
+The demo has seven tabs:
 
 - **Simple**: a pared-down grid with only movable columns, column filters, sorting, row drag-and-drop and a
   show/hide columns picker, a wrapped Notes column with a Wrap text on/off button, and a Paging on/off button. Its configuration is shown on the page.
@@ -557,8 +557,9 @@ The demo has six tabs:
 - **Master / detail**: customers with nested order grids.
 - **Models**: prefix, title, version, author, last updated date, model status, and view, edit, and download icons.
 - **Classes**: class name, parent class, BKM, model status, updated by, last updated date, and view and edit icons.
+- **Properties**: property code, BKM, property type, source and destination class, cardinality, model status, last updated date, and view and edit icons.
 
-The grids are also exposed as `window.simpleGrid`, `window.salesGrid`, `window.modelsGrid`, and `window.classesGrid`, so you can try the API from the browser console.
+The grids are also exposed as `window.simpleGrid`, `window.salesGrid`, `window.modelsGrid`, `window.classesGrid`, and `window.propertiesGrid`, so you can try the API from the browser console.
 
 ---
 

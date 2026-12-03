@@ -93,6 +93,7 @@
       <button data-tab="detail" role="tab">Master / detail</button>
       <button data-tab="models" role="tab">Models</button>
       <button data-tab="classes" role="tab">Classes</button>
+      <button data-tab="properties" role="tab">Properties</button>
     </nav>
 
     <section class="panel on" id="panel-simple">
@@ -274,6 +275,42 @@
   { field: 'updatedBy', header: 'Updated By', width: 170, filter: 'set' },
   { field: 'updated', header: 'Last Updated Date', type: 'date', width: 180, sort: 'desc' },
   { id: 'actions', header: 'Actions', width: 90, sortable: false, filter: false,
+    render: (p) =&gt; '&lt;span class="row-actions"&gt;eye, pencil&lt;/span&gt;' },
+]</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-properties">
+      <div class="controls">
+        <span class="hint" id="propertyAction">Property code, BKM, property type, source and destination class, cardinality, model status, last updated date, and view and edit actions.</span>
+      </div>
+      <div class="simple-host" id="propertiesGrid"></div>
+      <div class="info">
+        <div class="card">
+          <h3>What this example shows</h3>
+          <ul>
+            <li><b>Property Code:</b> the relationship, such as <b>hasComponent</b></li>
+            <li><b>BKM:</b> the best known method for that property, when one is assigned</li>
+            <li><b>Property Type:</b> Reference, Composition, Aggregation, or Attribute</li>
+            <li><b>Source Class</b> and <b>Destination Class:</b> the two classes the property connects</li>
+            <li><b>Cardinality:</b> how many destination values a source can have, such as <b>0..*</b> or <b>1</b></li>
+            <li><b>Model Status</b> and <b>Last Updated Date:</b> Draft, In review, Published, or Retired, newest first</li>
+            <li><b>Action:</b> an eye to view and a pencil to edit. The line above the grid names the property you clicked</li>
+          </ul>
+        </div>
+        <div class="card" style="grid-column: span 2; min-width: 0">
+          <h3>The columns</h3>
+<pre class="code">columns: [
+  { field: 'code',        header: 'Property Code', width: 160 },
+  { field: 'bkm',         header: 'BKM', width: 200 },
+  { field: 'type',        header: 'Property Type', width: 150, filter: 'set' },
+  { field: 'source',      header: 'Source Class', width: 160, filter: 'set' },
+  { field: 'destination', header: 'Destination Class', width: 170, filter: 'set' },
+  { field: 'cardinality', header: 'Cardinality', width: 120, filter: 'set' },
+  { field: 'status',      header: 'Model Status', width: 150, filter: 'set' },
+  { field: 'updated',     header: 'Last Updated Date', type: 'date', width: 180, sort: 'desc' },
+  { id: 'action', header: 'Action', width: 90, sortable: false, filter: false,
     render: (p) =&gt; '&lt;span class="row-actions"&gt;eye, pencil&lt;/span&gt;' },
 ]</pre>
         </div>
@@ -839,6 +876,58 @@
       document.getElementById('classAction').textContent = verb + '  ' + row.name + '  (' + parent + ')';
     }, true);
 
+    // ---------- Properties example ----------
+    const propertyRows = [
+      { id: 1,  code: 'hasComponent',    bkm: 'Torque sequence',        type: 'Composition', cardinality: '1..*', source: 'Assembly',       destination: 'Part',             status: 'Published', updated: '2026-03-01' },
+      { id: 2,  code: 'specifiedBy',     bkm: 'Revision control',       type: 'Reference',   cardinality: '0..*', source: 'Part',            destination: 'Specification',   status: 'Published', updated: '2026-02-04' },
+      { id: 3,  code: 'madeFrom',        bkm: 'Incoming inspection',    type: 'Reference',   cardinality: '1..*', source: 'Part',            destination: 'Raw Material',    status: 'Published', updated: '2026-01-14' },
+      { id: 4,  code: 'purchasedAs',     bkm: 'Supplier qualification', type: 'Reference',   cardinality: '0..1', source: 'Purchased Part',  destination: 'Part',            status: 'In review', updated: '2026-03-09' },
+      { id: 5,  code: 'documentedBy',    bkm: 'Shop-floor review',      type: 'Reference',   cardinality: '0..*', source: 'Assembly',       destination: 'Work Instruction', status: 'Draft',     updated: '2026-03-11' },
+      { id: 6,  code: 'changedBy',       bkm: 'Approval routing',       type: 'Reference',   cardinality: '0..*', source: 'Part',            destination: 'Change Notice',   status: 'Published', updated: '2026-01-28' },
+      { id: 7,  code: 'usesTool',        bkm: 'Wear inspection',        type: 'Reference',   cardinality: '0..*', source: 'Assembly',       destination: 'Tool',            status: 'In review', updated: '2026-02-27' },
+      { id: 8,  code: 'locatedIn',       bkm: '',                       type: 'Reference',   cardinality: '1',    source: 'Equipment',      destination: 'Facility',        status: 'Retired',   updated: '2025-09-03' },
+      { id: 9,  code: 'releasedAs',      bkm: 'Launch checklist',       type: 'Composition', cardinality: '1',    source: 'Product',        destination: 'Assembly',        status: 'Draft',     updated: '2026-03-12' },
+      { id: 10, code: 'implements',      bkm: 'Release checklist',      type: 'Reference',   cardinality: '0..*', source: 'Software Item',  destination: 'Specification',   status: 'In review', updated: '2026-02-20' },
+      { id: 11, code: 'calibratedWith',  bkm: 'Calibration',            type: 'Reference',   cardinality: '0..1', source: 'Equipment',      destination: 'Tool',            status: 'Published', updated: '2025-12-16' },
+      { id: 12, code: 'describedBy',     bkm: '',                       type: 'Aggregation', cardinality: '0..*', source: 'Item',           destination: 'Document',        status: 'Published', updated: '2025-11-02' },
+      { id: 13, code: 'offeredAs',       bkm: '',                       type: 'Reference',   cardinality: '0..*', source: 'Product',        destination: 'Service',         status: 'Draft',     updated: '2026-01-07' },
+      { id: 14, code: 'selectsMaterial', bkm: 'Material selection',     type: 'Attribute',   cardinality: '1..*', source: 'Part',            destination: 'Raw Material',    status: 'Published', updated: '2026-02-18' },
+      { id: 15, code: 'maintainedBy',    bkm: 'Calibration',            type: 'Reference',   cardinality: '1',    source: 'Equipment',      destination: 'Work Instruction', status: 'In review', updated: '2026-03-06' },
+    ];
+    const propertyColumns = [
+      { field: 'code', header: 'Property Code', width: 160 },
+      { field: 'bkm', header: 'BKM', width: 200 },
+      { field: 'type', header: 'Property Type', width: 150, filter: 'set' },
+      { field: 'source', header: 'Source Class', width: 160, filter: 'set' },
+      { field: 'destination', header: 'Destination Class', width: 180, filter: 'set' },
+      { field: 'cardinality', header: 'Cardinality', width: 130, filter: 'set' },
+      { field: 'status', header: 'Model Status', width: 150, filter: 'set',
+        render: (p) => (p.value ? '<span class="badge ' + MODEL_STATUS_CLASS[p.value] + '">' + escapeHtml(p.value) + '</span>' : '') },
+      { field: 'updated', header: 'Last Updated Date', type: 'date', width: 180, sort: 'desc' },
+      { id: 'action', header: 'Action', width: 96, sortable: false, filter: false, groupable: false, pivotable: false,
+        render: (p) => '<span class="row-actions">' + modelActionButton('view', 'View', p.data.id, MODEL_ICON_EYE) + modelActionButton('edit', 'Edit', p.data.id, MODEL_ICON_PENCIL) + '</span>' },
+    ];
+    let properties = null;
+    function createProperties() {
+      if (properties) return;
+      properties = new LatticeGrid('#propertiesGrid', {
+        columns: propertyColumns, rows: propertyRows, rowId: (r) => r.id, theme,
+        toolbar: { quickFilter: true }, groupPanel: false, sideBar: false, statusBar: true,
+        columnMenu: false, contextMenu: false, rangeSelection: false, fillHandle: false, readOnly: true,
+      });
+      window.propertiesGrid = properties;
+    }
+    document.getElementById('panel-properties').addEventListener('mousedown', (e) => {
+      const btn = e.target.closest && e.target.closest('[data-model-action]');
+      if (!btn || !properties) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const row = properties.getRows().find((r) => String(r.id) === btn.dataset.id);
+      if (!row) return;
+      const verb = btn.dataset.modelAction === 'edit' ? 'Edit' : 'View';
+      document.getElementById('propertyAction').textContent = verb + '  ' + row.code + '  (' + row.source + ' → ' + row.destination + ', ' + row.cardinality + ')';
+    }, true);
+
     // ---------- tabs & theme ----------
     document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
       document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('on', x === b));
@@ -847,10 +936,11 @@
       if (b.dataset.tab === 'detail') safely('detailGrid', createDetail);
       if (b.dataset.tab === 'models') safely('modelsGrid', createModels);
       if (b.dataset.tab === 'classes') safely('classesGrid', createClasses);
+      if (b.dataset.tab === 'properties') safely('propertiesGrid', createProperties);
     }));
     function applyTheme() {
       document.documentElement.dataset.theme = theme;
-      [simple, sales, tree, detail, models, classes].forEach((g) => g && g.setTheme(theme));
+      [simple, sales, tree, detail, models, classes, properties].forEach((g) => g && g.setTheme(theme));
     }
     document.getElementById('theme').addEventListener('click', () => { theme = theme === 'dark' ? 'light' : 'dark'; applyTheme(); });
     applyTheme();
