@@ -226,6 +226,7 @@
           <h3>What this example shows</h3>
           <ul>
             <li><b>Prefix, Title, Author:</b> text columns. Author and model status use a checkbox filter (<b>All</b>)</li>
+            <li>Two versions of <b>Minimal Financial Services Ontology</b>: <b>1.0</b> Published and <b>1.1</b> In review</li>
             <li><b>Version:</b> sorts as a version (1.10 comes after 1.9), including a <kbd>-beta</kbd> suffix</li>
             <li><b>Last Updated Date:</b> a date column, newest first</li>
             <li><b>Model Status:</b> Draft, In review, Published, or Retired, shown as a badge</li>
@@ -260,7 +261,7 @@
           <ul>
             <li><b>Class Name</b> and <b>Parent Class:</b> a class and the class it inherits from. A blank parent is a root class</li>
             <li><b>Grouping:</b> drag a column header into the group bar. The table starts grouped by <b>Parent Class</b></li>
-            <li><b>BKM:</b> the best known method for that class, when one is assigned. <b>All</b> opens a checkbox list, the same filter as Parent Class and Model Status</li>
+            <li><b>BKM:</b> the ontology name, <b>Minimal Financial Services Ontology</b>, on every class. <b>All</b> opens a checkbox list, the same filter as Parent Class and Model Status</li>
             <li><b>Model Status:</b> Draft, In review, Published, or Retired</li>
             <li><b>Updated By</b> and <b>Last Updated Date:</b> who last changed the class, newest first</li>
             <li><b>Actions:</b> an eye to view and a pencil to edit. The line above the grid names the class you clicked</li>
@@ -292,7 +293,7 @@
           <h3>What this example shows</h3>
           <ul>
             <li><b>Property Code:</b> the local name, such as <b>ownsAccount</b></li>
-            <li><b>BKM:</b> the best known method for that property, when one is assigned. <b>All</b> opens a checkbox list, the same filter as Property Type and Model Status</li>
+            <li><b>BKM:</b> the ontology name, <b>Minimal Financial Services Ontology</b>, on every property. <b>All</b> opens a checkbox list, the same filter as Property Type and Model Status</li>
             <li><b>Property Type:</b> Object or Data</li>
             <li><b>Source Class</b> and <b>Destination Class:</b> the two classes an object property connects. A data property's destination is the XSD type name: string, decimal, or dateTime</li>
             <li><b>Grouping:</b> drag a column header into the group bar. The table starts grouped by <b>Source Class</b></li>
@@ -764,7 +765,8 @@
       return 0;
     }
     const modelRows = [
-      { id: 1, prefix: 'example.org', title: 'Minimal Financial Services Ontology', version: '', author: '', updated: '2026-12-03', status: '' },
+      { id: 1, prefix: 'example.org', title: 'Minimal Financial Services Ontology', version: '1.0', author: 'Avery Chen', updated: '2026-09-15', status: 'Published' },
+      { id: 2, prefix: 'example.org', title: 'Minimal Financial Services Ontology', version: '1.1', author: 'Jordan Patel', updated: '2026-12-03', status: 'In review' },
     ];
     const modelColumns = [
       { field: 'prefix', header: 'Prefix', width: 110, filter: 'set' },
@@ -815,12 +817,12 @@
 
     // ---------- Classes example ----------
     const classRows = [
-      { id: 1, name: 'Party', parent: '', bkm: '', status: '', updatedBy: '', updated: '' },
-      { id: 2, name: 'Customer', parent: 'Party', bkm: '', status: '', updatedBy: '', updated: '' },
-      { id: 3, name: 'Financial Account', parent: '', bkm: '', status: '', updatedBy: '', updated: '' },
-      { id: 4, name: 'Checking Account', parent: 'Financial Account', bkm: '', status: '', updatedBy: '', updated: '' },
-      { id: 5, name: 'Savings Account', parent: 'Financial Account', bkm: '', status: '', updatedBy: '', updated: '' },
-      { id: 6, name: 'Transaction', parent: '', bkm: '', status: '', updatedBy: '', updated: '' },
+      { id: 1, name: 'Party', parent: '', bkm: 'Minimal Financial Services Ontology', status: 'Published', updatedBy: 'Avery Chen', updated: '2026-09-15' },
+      { id: 2, name: 'Customer', parent: 'Party', bkm: 'Minimal Financial Services Ontology', status: 'Published', updatedBy: 'Avery Chen', updated: '2026-09-15' },
+      { id: 3, name: 'Financial Account', parent: '', bkm: 'Minimal Financial Services Ontology', status: 'Published', updatedBy: 'Avery Chen', updated: '2026-09-18' },
+      { id: 4, name: 'Checking Account', parent: 'Financial Account', bkm: 'Minimal Financial Services Ontology', status: 'Published', updatedBy: 'Sam Okafor', updated: '2026-10-02' },
+      { id: 5, name: 'Savings Account', parent: 'Financial Account', bkm: 'Minimal Financial Services Ontology', status: 'In review', updatedBy: 'Jordan Patel', updated: '2026-12-03' },
+      { id: 6, name: 'Transaction', parent: '', bkm: 'Minimal Financial Services Ontology', status: 'Published', updatedBy: 'Riley Novak', updated: '2026-09-20' },
     ];
     const classColumns = [
       { field: 'name', header: 'Class Name', flex: 1, minWidth: 180 },
@@ -857,13 +859,13 @@
 
     // ---------- Properties example ----------
     const propertyRows = [
-      { id: 1, code: 'ownsAccount', bkm: '', type: 'Object', cardinality: '', source: 'Customer', destination: 'Financial Account', status: '', updated: '' },
-      { id: 2, code: 'hasTransaction', bkm: '', type: 'Object', cardinality: '', source: 'Financial Account', destination: 'Transaction', status: '', updated: '' },
-      { id: 3, code: 'accountNumber', bkm: '', type: 'Data', cardinality: '', source: 'Financial Account', destination: 'string', status: '', updated: '' },
-      { id: 4, code: 'balance', bkm: '', type: 'Data', cardinality: '', source: 'Financial Account', destination: 'decimal', status: '', updated: '' },
-      { id: 5, code: 'amount', bkm: '', type: 'Data', cardinality: '', source: 'Transaction', destination: 'decimal', status: '', updated: '' },
-      { id: 6, code: 'currency', bkm: '', type: 'Data', cardinality: '', source: 'Transaction', destination: 'string', status: '', updated: '' },
-      { id: 7, code: 'timestamp', bkm: '', type: 'Data', cardinality: '', source: 'Transaction', destination: 'dateTime', status: '', updated: '' },
+      { id: 1, code: 'ownsAccount', bkm: 'Minimal Financial Services Ontology', type: 'Object', cardinality: '0..*', source: 'Customer', destination: 'Financial Account', status: 'Published', updated: '2026-09-15' },
+      { id: 2, code: 'hasTransaction', bkm: 'Minimal Financial Services Ontology', type: 'Object', cardinality: '0..*', source: 'Financial Account', destination: 'Transaction', status: 'Published', updated: '2026-09-20' },
+      { id: 3, code: 'accountNumber', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Financial Account', destination: 'string', status: 'Published', updated: '2026-09-18' },
+      { id: 4, code: 'balance', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Financial Account', destination: 'decimal', status: 'Published', updated: '2026-09-18' },
+      { id: 5, code: 'amount', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Transaction', destination: 'decimal', status: 'Published', updated: '2026-09-20' },
+      { id: 6, code: 'currency', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Transaction', destination: 'string', status: 'Published', updated: '2026-09-20' },
+      { id: 7, code: 'timestamp', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Transaction', destination: 'dateTime', status: 'In review', updated: '2026-12-03' },
     ];
     const propertyColumns = [
       { field: 'code', header: 'Property Code', width: 160 },
