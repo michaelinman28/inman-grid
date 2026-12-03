@@ -259,6 +259,7 @@
           <h3>What this example shows</h3>
           <ul>
             <li><b>Class Name</b> and <b>Parent Class:</b> a class and the class it inherits from. A blank parent is a root class</li>
+            <li><b>Grouping:</b> drag a column header into the group bar. The table starts grouped by <b>Parent Class</b></li>
             <li><b>BKM:</b> the best known method for that class, when one is assigned. <b>All</b> opens a checkbox list, the same filter as Parent Class and Model Status</li>
             <li><b>Model Status:</b> Draft, In review, Published, or Retired</li>
             <li><b>Updated By</b> and <b>Last Updated Date:</b> who last changed the class, newest first</li>
@@ -294,6 +295,7 @@
             <li><b>BKM:</b> the best known method for that property, when one is assigned. <b>All</b> opens a checkbox list, the same filter as Property Type and Model Status</li>
             <li><b>Property Type:</b> Reference, Composition, Aggregation, or Attribute</li>
             <li><b>Source Class</b> and <b>Destination Class:</b> the two classes the property connects</li>
+            <li><b>Grouping:</b> drag a column header into the group bar. The table starts grouped by <b>Source Class</b></li>
             <li><b>Cardinality:</b> how many destination values a source can have, such as <b>0..*</b> or <b>1</b></li>
             <li><b>Model Status</b> and <b>Last Updated Date:</b> Draft, In review, Published, or Retired, newest first</li>
             <li><b>Action:</b> an eye to view and a pencil to edit. The line above the grid names the property you clicked</li>
@@ -859,7 +861,7 @@
       if (classes) return;
       classes = new LatticeGrid('#classesGrid', {
         columns: classColumns, rows: classRows, rowId: (r) => r.id, theme,
-        toolbar: { quickFilter: true }, groupPanel: false, sideBar: false, statusBar: true,
+        toolbar: { quickFilter: true }, groupPanel: true, groupBy: ['parent'], groupDefaultExpanded: 1, sideBar: false, statusBar: true,
         columnMenu: false, contextMenu: false, rangeSelection: false, fillHandle: false, readOnly: true,
       });
       window.classesGrid = classes;
@@ -912,7 +914,7 @@
       if (properties) return;
       properties = new LatticeGrid('#propertiesGrid', {
         columns: propertyColumns, rows: propertyRows, rowId: (r) => r.id, theme,
-        toolbar: { quickFilter: true }, groupPanel: false, sideBar: false, statusBar: true,
+        toolbar: { quickFilter: true }, groupPanel: true, groupBy: ['source'], groupDefaultExpanded: 1, sideBar: false, statusBar: true,
         columnMenu: false, contextMenu: false, rangeSelection: false, fillHandle: false, readOnly: true,
       });
       window.propertiesGrid = properties;
