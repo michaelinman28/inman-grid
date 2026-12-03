@@ -291,10 +291,10 @@
         <div class="card">
           <h3>What this example shows</h3>
           <ul>
-            <li><b>Property Code:</b> the relationship, such as <b>hasComponent</b></li>
+            <li><b>Property Code:</b> the local name, such as <b>ownsAccount</b></li>
             <li><b>BKM:</b> the best known method for that property, when one is assigned. <b>All</b> opens a checkbox list, the same filter as Property Type and Model Status</li>
-            <li><b>Property Type:</b> Reference, Composition, Aggregation, or Attribute</li>
-            <li><b>Source Class</b> and <b>Destination Class:</b> the two classes the property connects</li>
+            <li><b>Property Type:</b> Object or Data</li>
+            <li><b>Source Class</b> and <b>Destination Class:</b> the two classes an object property connects. A data property's destination is the XSD type name: string, decimal, or dateTime</li>
             <li><b>Grouping:</b> drag a column header into the group bar. The table starts grouped by <b>Source Class</b></li>
             <li><b>Cardinality:</b> how many destination values a source can have, such as <b>0..*</b> or <b>1</b></li>
             <li><b>Model Status</b> and <b>Last Updated Date:</b> Draft, In review, Published, or Retired, newest first</li>
@@ -764,21 +764,7 @@
       return 0;
     }
     const modelRows = [
-      { id: 1,  prefix: 'CUST', title: 'Customer',        version: '3.2.0',      author: 'Avery Chen',      updated: '2026-02-18', status: 'Published' },
-      { id: 2,  prefix: 'ORD',  title: 'Sales Order',     version: '2.8.1',      author: 'Jordan Patel',    updated: '2026-03-01', status: 'Published' },
-      { id: 3,  prefix: 'INV',  title: 'Invoice',         version: '4.0.0',      author: 'Sam Okafor',      updated: '2026-01-22', status: 'In review' },
-      { id: 4,  prefix: 'PRD',  title: 'Product',         version: '1.10.0',     author: 'Riley Novak',     updated: '2025-11-30', status: 'Published' },
-      { id: 5,  prefix: 'SHP',  title: 'Shipment',        version: '1.4.0',      author: 'Casey Moreau',    updated: '2026-02-04', status: 'Draft' },
-      { id: 6,  prefix: 'PAY',  title: 'Payment',         version: '2.1.3',      author: 'Morgan Silva',    updated: '2025-12-14', status: 'Published' },
-      { id: 7,  prefix: 'VND',  title: 'Vendor',          version: '1.0.2',      author: 'Taylor Brooks',   updated: '2026-03-09', status: 'Draft' },
-      { id: 8,  prefix: 'EMP',  title: 'Employee',        version: '5.1.0',      author: 'Jamie Lindqvist', updated: '2026-01-08', status: 'Published' },
-      { id: 9,  prefix: 'LOC',  title: 'Location',        version: '1.3.0',      author: 'Quinn Adeyemi',   updated: '2025-10-19', status: 'Retired' },
-      { id: 10, prefix: 'TKT',  title: 'Support Ticket',  version: '2.0.0-beta', author: 'Drew Tanaka',     updated: '2026-03-12', status: 'In review' },
-      { id: 11, prefix: 'AST',  title: 'Asset',           version: '1.6.2',      author: 'Alex Romero',     updated: '2026-02-27', status: 'Published' },
-      { id: 12, prefix: 'CNT',  title: 'Contract',        version: '3.0.1',      author: 'Robin Kowalski',  updated: '2025-09-03', status: 'Retired' },
-      { id: 13, prefix: 'PRD',  title: 'Product Catalog', version: '1.9.4',      author: 'Riley Novak',     updated: '2025-08-21', status: 'Retired' },
-      { id: 14, prefix: 'ORD',  title: 'Return Order',    version: '1.2.0',      author: 'Jordan Patel',    updated: '2026-02-11', status: 'In review' },
-      { id: 15, prefix: 'CUST', title: 'Customer Address', version: '2.0.0',     author: 'Avery Chen',      updated: '2026-03-04', status: 'Draft' },
+      { id: 1, prefix: 'example.org', title: 'Minimal Financial Services Ontology', version: '', author: '', updated: '2026-12-03', status: '' },
     ];
     const modelColumns = [
       { field: 'prefix', header: 'Prefix', width: 110, filter: 'set' },
@@ -829,21 +815,12 @@
 
     // ---------- Classes example ----------
     const classRows = [
-      { id: 1,  name: 'Item',            parent: '',          bkm: '',                        status: 'Published', updatedBy: 'Avery Chen',      updated: '2025-11-02' },
-      { id: 2,  name: 'Part',            parent: 'Item',      bkm: 'Material selection',      status: 'Published', updatedBy: 'Jordan Patel',    updated: '2026-02-18' },
-      { id: 3,  name: 'Assembly',        parent: 'Part',      bkm: 'Torque sequence',         status: 'Published', updatedBy: 'Sam Okafor',      updated: '2026-03-01' },
-      { id: 4,  name: 'Purchased Part',  parent: 'Part',      bkm: 'Supplier qualification',  status: 'In review', updatedBy: 'Riley Novak',     updated: '2026-03-09' },
-      { id: 5,  name: 'Raw Material',    parent: 'Part',      bkm: 'Incoming inspection',     status: 'Published', updatedBy: 'Casey Moreau',    updated: '2026-01-14' },
-      { id: 6,  name: 'Document',        parent: 'Item',      bkm: '',                        status: 'Published', updatedBy: 'Morgan Silva',    updated: '2025-10-22' },
-      { id: 7,  name: 'Specification',   parent: 'Document',  bkm: 'Revision control',        status: 'Published', updatedBy: 'Taylor Brooks',   updated: '2026-02-04' },
-      { id: 8,  name: 'Work Instruction', parent: 'Document', bkm: 'Shop-floor review',       status: 'Draft',     updatedBy: 'Jamie Lindqvist', updated: '2026-03-11' },
-      { id: 9,  name: 'Change Notice',   parent: 'Document',  bkm: 'Approval routing',        status: 'Published', updatedBy: 'Quinn Adeyemi',   updated: '2026-01-28' },
-      { id: 10, name: 'Equipment',       parent: 'Item',      bkm: 'Calibration',             status: 'Published', updatedBy: 'Drew Tanaka',     updated: '2025-12-16' },
-      { id: 11, name: 'Tool',            parent: 'Equipment', bkm: 'Wear inspection',         status: 'In review', updatedBy: 'Alex Romero',     updated: '2026-02-27' },
-      { id: 12, name: 'Facility',        parent: 'Item',      bkm: '',                        status: 'Retired',   updatedBy: 'Robin Kowalski',  updated: '2025-09-03' },
-      { id: 13, name: 'Product',         parent: 'Assembly',  bkm: 'Launch checklist',        status: 'Draft',     updatedBy: 'Avery Chen',      updated: '2026-03-12' },
-      { id: 14, name: 'Software Item',   parent: 'Item',      bkm: 'Release checklist',       status: 'In review', updatedBy: 'Jordan Patel',    updated: '2026-02-20' },
-      { id: 15, name: 'Service',         parent: 'Item',      bkm: '',                        status: 'Draft',     updatedBy: 'Sam Okafor',      updated: '2026-01-07' },
+      { id: 1, name: 'Party', parent: '', bkm: '', status: '', updatedBy: '', updated: '' },
+      { id: 2, name: 'Customer', parent: 'Party', bkm: '', status: '', updatedBy: '', updated: '' },
+      { id: 3, name: 'Financial Account', parent: '', bkm: '', status: '', updatedBy: '', updated: '' },
+      { id: 4, name: 'Checking Account', parent: 'Financial Account', bkm: '', status: '', updatedBy: '', updated: '' },
+      { id: 5, name: 'Savings Account', parent: 'Financial Account', bkm: '', status: '', updatedBy: '', updated: '' },
+      { id: 6, name: 'Transaction', parent: '', bkm: '', status: '', updatedBy: '', updated: '' },
     ];
     const classColumns = [
       { field: 'name', header: 'Class Name', flex: 1, minWidth: 180 },
@@ -880,21 +857,13 @@
 
     // ---------- Properties example ----------
     const propertyRows = [
-      { id: 1,  code: 'hasComponent',    bkm: 'Torque sequence',        type: 'Composition', cardinality: '1..*', source: 'Assembly',       destination: 'Part',             status: 'Published', updated: '2026-03-01' },
-      { id: 2,  code: 'specifiedBy',     bkm: 'Revision control',       type: 'Reference',   cardinality: '0..*', source: 'Part',            destination: 'Specification',   status: 'Published', updated: '2026-02-04' },
-      { id: 3,  code: 'madeFrom',        bkm: 'Incoming inspection',    type: 'Reference',   cardinality: '1..*', source: 'Part',            destination: 'Raw Material',    status: 'Published', updated: '2026-01-14' },
-      { id: 4,  code: 'purchasedAs',     bkm: 'Supplier qualification', type: 'Reference',   cardinality: '0..1', source: 'Purchased Part',  destination: 'Part',            status: 'In review', updated: '2026-03-09' },
-      { id: 5,  code: 'documentedBy',    bkm: 'Shop-floor review',      type: 'Reference',   cardinality: '0..*', source: 'Assembly',       destination: 'Work Instruction', status: 'Draft',     updated: '2026-03-11' },
-      { id: 6,  code: 'changedBy',       bkm: 'Approval routing',       type: 'Reference',   cardinality: '0..*', source: 'Part',            destination: 'Change Notice',   status: 'Published', updated: '2026-01-28' },
-      { id: 7,  code: 'usesTool',        bkm: 'Wear inspection',        type: 'Reference',   cardinality: '0..*', source: 'Assembly',       destination: 'Tool',            status: 'In review', updated: '2026-02-27' },
-      { id: 8,  code: 'locatedIn',       bkm: '',                       type: 'Reference',   cardinality: '1',    source: 'Equipment',      destination: 'Facility',        status: 'Retired',   updated: '2025-09-03' },
-      { id: 9,  code: 'releasedAs',      bkm: 'Launch checklist',       type: 'Composition', cardinality: '1',    source: 'Product',        destination: 'Assembly',        status: 'Draft',     updated: '2026-03-12' },
-      { id: 10, code: 'implements',      bkm: 'Release checklist',      type: 'Reference',   cardinality: '0..*', source: 'Software Item',  destination: 'Specification',   status: 'In review', updated: '2026-02-20' },
-      { id: 11, code: 'calibratedWith',  bkm: 'Calibration',            type: 'Reference',   cardinality: '0..1', source: 'Equipment',      destination: 'Tool',            status: 'Published', updated: '2025-12-16' },
-      { id: 12, code: 'describedBy',     bkm: '',                       type: 'Aggregation', cardinality: '0..*', source: 'Item',           destination: 'Document',        status: 'Published', updated: '2025-11-02' },
-      { id: 13, code: 'offeredAs',       bkm: '',                       type: 'Reference',   cardinality: '0..*', source: 'Product',        destination: 'Service',         status: 'Draft',     updated: '2026-01-07' },
-      { id: 14, code: 'selectsMaterial', bkm: 'Material selection',     type: 'Attribute',   cardinality: '1..*', source: 'Part',            destination: 'Raw Material',    status: 'Published', updated: '2026-02-18' },
-      { id: 15, code: 'maintainedBy',    bkm: 'Calibration',            type: 'Reference',   cardinality: '1',    source: 'Equipment',      destination: 'Work Instruction', status: 'In review', updated: '2026-03-06' },
+      { id: 1, code: 'ownsAccount', bkm: '', type: 'Object', cardinality: '', source: 'Customer', destination: 'Financial Account', status: '', updated: '' },
+      { id: 2, code: 'hasTransaction', bkm: '', type: 'Object', cardinality: '', source: 'Financial Account', destination: 'Transaction', status: '', updated: '' },
+      { id: 3, code: 'accountNumber', bkm: '', type: 'Data', cardinality: '', source: 'Financial Account', destination: 'string', status: '', updated: '' },
+      { id: 4, code: 'balance', bkm: '', type: 'Data', cardinality: '', source: 'Financial Account', destination: 'decimal', status: '', updated: '' },
+      { id: 5, code: 'amount', bkm: '', type: 'Data', cardinality: '', source: 'Transaction', destination: 'decimal', status: '', updated: '' },
+      { id: 6, code: 'currency', bkm: '', type: 'Data', cardinality: '', source: 'Transaction', destination: 'string', status: '', updated: '' },
+      { id: 7, code: 'timestamp', bkm: '', type: 'Data', cardinality: '', source: 'Transaction', destination: 'dateTime', status: '', updated: '' },
     ];
     const propertyColumns = [
       { field: 'code', header: 'Property Code', width: 160 },
