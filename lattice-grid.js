@@ -1,5 +1,5 @@
 /*!
- * Lattice Grid v1.5.0
+ * Lattice Grid v1.5.1
  * A dependency-free JavaScript data grid written from scratch.
  * MIT License.
  *
@@ -2975,6 +2975,30 @@
       this.groupCols = (ids || []).filter((id) => this.colMap.has(id));
       this.refresh();
     }
+    /**
+     * Show or hide the "Drag a column header here to group rows" bar.
+     * The bar is created the first time it is shown, so a grid that started
+     * with groupPanel: false can turn it on later without being rebuilt.
+     * Hiding the bar does not clear the active groups.
+     */
+    setGroupPanel(on) {
+      const show = !!on;
+      this.o.groupPanel = show;
+      if (show) {
+        if (!this.groupPanel) {
+          this.groupPanel = el('div', 'lg-group-panel');
+          this.groupPanel.dataset.dropZone = 'group';
+        }
+        this.groupPanel.style.display = '';
+        if (!this.groupPanel.parentNode) {
+          const main = this.rootEl.querySelector('.lg-main');
+          this.rootEl.insertBefore(this.groupPanel, main);
+        }
+        this._renderGroupPanel();
+      } else if (this.groupPanel) {
+        this.groupPanel.style.display = 'none';
+      }
+    }
     pivotBy(ids) {
       this.pivotCols = (ids || []).filter((id) => this.colMap.has(id));
       this.refresh();
@@ -3378,6 +3402,6 @@
   LatticeGrid.aggregates = AGGS;
   LatticeGrid.sparkline = sparklineSvg;
   LatticeGrid.chartSvg = chartSvg;
-  LatticeGrid.version = '1.5.0';
+  LatticeGrid.version = '1.5.1';
   global.LatticeGrid = LatticeGrid;
 })(typeof window !== 'undefined' ? window : this);

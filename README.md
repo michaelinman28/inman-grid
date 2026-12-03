@@ -467,7 +467,7 @@ changes.
 | Data | `setRows(rows)`, `getRows()`, `addRows(rows)`, `removeRows(ids \| fn)`, `updateRows(partials)`, `refresh()` |
 | Sort / filter | `setSort(list)`, `setFilter(colId, model)`, `getFilterModel()`, `setFilterModel(model)`, `clearFilters()`, `setQuickFilter(text)` |
 | Find | `setFind(text)`, `findNext(1 \| -1)` |
-| Grouping / pivot | `groupBy(ids)`, `pivotBy(ids)`, `setPivotMode(bool)`, `setAggregate(colId, fn)`, `expandAll()`, `collapseAll()`, `toggleExpand(node)`, `toggleDetail(node)` |
+| Grouping / pivot | `groupBy(ids)`, `setGroupPanel(bool)`, `pivotBy(ids)`, `setPivotMode(bool)`, `setAggregate(colId, fn)`, `expandAll()`, `collapseAll()`, `toggleExpand(node)`, `toggleDetail(node)` |
 | Selection | `selectAll()`, `deselectAll()`, `getSelectedRows()` |
 | Wrapping | `setColumnWrap(id, on)`, `setWrapText(on)` |
 | Rows | `moveRows(ids, toIndex)`, `canReorderRows()`, `getReorderBlockReason()` |
