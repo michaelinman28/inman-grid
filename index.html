@@ -252,6 +252,7 @@
 
     <section class="panel" id="panel-classes">
       <div class="controls">
+        <button id="classGrouping" type="button" aria-pressed="false">Grouping: Off</button>
         <span class="hint" id="classAction">Class name, parent class, BKM, model status, updated by, last updated date, and view and edit actions.</span>
       </div>
       <div class="simple-host" id="classesGrid"></div>
@@ -260,7 +261,7 @@
           <h3>What this example shows</h3>
           <ul>
             <li><b>Class Name</b> and <b>Parent Class:</b> a class and the class it inherits from. A blank parent is a root class</li>
-            <li><b>Grouping:</b> drag a column header into the group bar. The table starts grouped by <b>Parent Class</b></li>
+            <li><b>Grouping:</b> starts off. The <b>Grouping</b> button groups by <b>Parent Class</b></li>
             <li><b>BKM:</b> the ontology name, <b>Minimal Financial Services Ontology</b>, on every class. <b>All</b> opens a checkbox list, the same filter as Parent Class and Model Status</li>
             <li><b>Model Status:</b> Draft, In review, Published, or Retired</li>
             <li><b>Updated By</b> and <b>Last Updated Date:</b> who last changed the class, newest first</li>
@@ -285,6 +286,7 @@
 
     <section class="panel" id="panel-properties">
       <div class="controls">
+        <button id="propertyGrouping" type="button" aria-pressed="false">Grouping: Off</button>
         <span class="hint" id="propertyAction">Property code, BKM, property type, source and destination class, cardinality, model status, last updated date, and view and edit actions.</span>
       </div>
       <div class="simple-host" id="propertiesGrid"></div>
@@ -296,7 +298,7 @@
             <li><b>BKM:</b> the ontology name, <b>Minimal Financial Services Ontology</b>, on every property. <b>All</b> opens a checkbox list, the same filter as Property Type and Model Status</li>
             <li><b>Property Type:</b> Object or Data</li>
             <li><b>Source Class</b> and <b>Destination Class:</b> the two classes an object property connects. A data property's destination is the XSD type name: string, decimal, or dateTime</li>
-            <li><b>Grouping:</b> drag a column header into the group bar. The table starts grouped by <b>Source Class</b></li>
+            <li><b>Grouping:</b> starts off. The <b>Grouping</b> button groups by <b>Source Class</b></li>
             <li><b>Cardinality:</b> how many destination values a source can have, such as <b>0..*</b> or <b>1</b></li>
             <li><b>Model Status</b> and <b>Last Updated Date:</b> Draft, In review, Published, or Retired, newest first</li>
             <li><b>Action:</b> an eye to view and a pencil to edit. The line above the grid names the property you clicked</li>
@@ -840,11 +842,20 @@
       if (classes) return;
       classes = new LatticeGrid('#classesGrid', {
         columns: classColumns, rows: classRows, rowId: (r) => r.id, theme,
-        toolbar: { quickFilter: true }, groupPanel: true, groupBy: ['parent'], groupDefaultExpanded: 1, sideBar: false, statusBar: true,
+        toolbar: { quickFilter: true }, groupPanel: true, groupBy: [], groupDefaultExpanded: 1, sideBar: false, statusBar: true,
         columnMenu: false, contextMenu: false, rangeSelection: false, fillHandle: false, readOnly: true,
       });
       window.classesGrid = classes;
     }
+    document.getElementById('classGrouping').addEventListener('click', () => {
+      if (!classes) return;
+      const btn = document.getElementById('classGrouping');
+      const on = btn.getAttribute('aria-pressed') !== 'true';
+      classes.groupBy(on ? ['parent'] : []);
+      btn.textContent = 'Grouping: ' + (on ? 'On' : 'Off');
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
     document.getElementById('panel-classes').addEventListener('mousedown', (e) => {
       const btn = e.target.closest && e.target.closest('[data-model-action]');
       if (!btn || !classes) return;
@@ -885,11 +896,20 @@
       if (properties) return;
       properties = new LatticeGrid('#propertiesGrid', {
         columns: propertyColumns, rows: propertyRows, rowId: (r) => r.id, theme,
-        toolbar: { quickFilter: true }, groupPanel: true, groupBy: ['source'], groupDefaultExpanded: 1, sideBar: false, statusBar: true,
+        toolbar: { quickFilter: true }, groupPanel: true, groupBy: [], groupDefaultExpanded: 1, sideBar: false, statusBar: true,
         columnMenu: false, contextMenu: false, rangeSelection: false, fillHandle: false, readOnly: true,
       });
       window.propertiesGrid = properties;
     }
+    document.getElementById('propertyGrouping').addEventListener('click', () => {
+      if (!properties) return;
+      const btn = document.getElementById('propertyGrouping');
+      const on = btn.getAttribute('aria-pressed') !== 'true';
+      properties.groupBy(on ? ['source'] : []);
+      btn.textContent = 'Grouping: ' + (on ? 'On' : 'Off');
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
     document.getElementById('panel-properties').addEventListener('mousedown', (e) => {
       const btn = e.target.closest && e.target.closest('[data-model-action]');
       if (!btn || !properties) return;
