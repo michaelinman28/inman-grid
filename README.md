@@ -555,7 +555,7 @@ The demo has five tabs:
 - **Sales analytics**: everything turned on, up to 100,000 rows.
 - **Tree data**: an org chart.
 - **Master / detail**: customers with nested order grids.
-- **Models**: prefix, title, version, author, last updated date, model status, and a View / Edit actions column.
+- **Models**: prefix, title, version, author, last updated date, model status, and view, edit, and download icons.
 
 The grids are also exposed as `window.simpleGrid`, `window.salesGrid`, and `window.modelsGrid`, so you can try the API from the browser console.
 
