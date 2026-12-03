@@ -350,9 +350,23 @@
 .lg-theme-dark .lg-adv-msg { color: #fca5a5; }
 .lg-adv .lg-input[aria-invalid="true"] { border-color: #dc2626; }
 .lg-theme-dark .lg-adv .lg-input[aria-invalid="true"] { border-color: #fca5a5; }
+.lg-popup.lg-popup-adv { overflow: hidden; padding: 0; }
 .lg-adv-builder {
-  width: min(640px, calc(100vw - 24px)); max-height: min(70vh, 520px); overflow: auto;
-  padding: 10px; display: flex; flex-direction: column; gap: 8px;
+  width: min(640px, calc(100vw - 24px)); max-height: min(70vh, 520px);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.lg-adv-builder-head {
+  display: flex; align-items: center; gap: 8px; flex: none;
+  padding: 8px 10px; border-bottom: 1px solid var(--lg-border);
+  background: var(--lg-header-bg); color: var(--lg-header-fg);
+  cursor: grab; user-select: none; touch-action: none;
+}
+.lg-adv-builder-title { font-weight: 700; margin-right: auto; min-width: 0; }
+.lg-adv-builder-head .lg-btn { cursor: pointer; flex: none; }
+.lg-adv-dragging, .lg-adv-dragging * { cursor: grabbing !important; }
+.lg-adv-builder-body {
+  overflow: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+  min-height: 0; max-height: calc(min(70vh, 520px) - 44px);
 }
 .lg-adv-group {
   display: flex; flex-direction: column; gap: 6px;

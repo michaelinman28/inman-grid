@@ -1,5 +1,5 @@
 /*!
- * Lattice Grid v1.6.0
+ * Lattice Grid v1.6.1
  * A dependency-free JavaScript data grid written from scratch.
  * MIT License.
  *
@@ -3369,26 +3369,110 @@
       }
       return box;
     }
+    _clampPopupPoint(el, x, y) {
+      const margin = 8;
+      const maxX = Math.max(margin, window.innerWidth - el.offsetWidth - margin);
+      const maxY = Math.max(margin, window.innerHeight - el.offsetHeight - margin);
+      return {
+        x: Math.min(maxX, Math.max(margin, x)),
+        y: Math.min(maxY, Math.max(margin, y)),
+      };
+    }
+    _rememberAdvPos() {
+      const popup = this._popup && this._popup.el;
+      if (!popup) return;
+      const rect = popup.getBoundingClientRect();
+      const c = this._clampPopupPoint(popup, rect.left, rect.top);
+      popup.style.left = c.x + 'px';
+      popup.style.top = c.y + 'px';
+      this._advPos = c;
+    }
+    _bindAdvDrag(head) {
+      const popup = this._popup && this._popup.el;
+      if (!popup || !head) return;
+      const onResize = () => {
+        if (this._popup && this._popup.el === popup) this._rememberAdvPos();
+      };
+      window.addEventListener('resize', onResize);
+      const prevOff = this._popup.off;
+      this._popup.off = () => {
+        window.removeEventListener('resize', onResize);
+        if (this._advDragEnd) this._advDragEnd();
+        prevOff();
+      };
+      head.addEventListener('pointerdown', (e) => {
+        if (e.button != null && e.button !== 0) return;
+        if (e.target.closest && e.target.closest('button, input, select, textarea, a, label')) return;
+        e.preventDefault();
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const origin = popup.getBoundingClientRect();
+        const move = (ev) => {
+          if (ev.cancelable) ev.preventDefault();
+          const c = this._clampPopupPoint(popup, origin.left + (ev.clientX - startX), origin.top + (ev.clientY - startY));
+          popup.style.left = c.x + 'px';
+          popup.style.top = c.y + 'px';
+          this._advPos = c;
+        };
+        const end = () => {
+          head.removeEventListener('pointermove', move);
+          head.removeEventListener('pointerup', end);
+          head.removeEventListener('pointercancel', end);
+          if (head.hasPointerCapture && head.hasPointerCapture(e.pointerId)) head.releasePointerCapture(e.pointerId);
+          document.documentElement.classList.remove('lg-adv-dragging');
+          this._advDragEnd = null;
+          if (this._popup && this._popup.el === popup) this._rememberAdvPos();
+        };
+        this._advDragEnd = end;
+        document.documentElement.classList.add('lg-adv-dragging');
+        head.setPointerCapture(e.pointerId);
+        head.addEventListener('pointermove', move);
+        head.addEventListener('pointerup', end);
+        head.addEventListener('pointercancel', end);
+      });
+    }
     _renderAdvBuilder() {
       if (!this._advOpen || !this._advPanel) return;
       const model = this._advModel || { type: 'group', join: 'and', items: [] };
       this._advPanel.replaceChildren(this._advGroupEl(model, true));
+      if (this._popup && this._popup.adv) this._rememberAdvPos();
     }
     _openAdvBuilder() {
       if (!this._advModel) this._advModel = { type: 'group', join: 'and', items: [] };
-      const panel = el('div', 'lg-adv-builder');
-      panel.setAttribute('role', 'dialog');
-      panel.setAttribute('aria-label', 'Advanced filter builder');
-      this._advPanel = panel;
+      const shell = el('div', 'lg-adv-builder');
+      shell.setAttribute('role', 'dialog');
+      shell.setAttribute('aria-label', 'Advanced filter builder');
+      const head = el('div', 'lg-adv-builder-head');
+      const title = el('div', 'lg-adv-builder-title', 'Filter builder');
+      title.id = this._advTitleId || (this._advTitleId = 'lg-adv-title-' + Math.random().toString(36).slice(2, 8));
+      title.setAttribute('role', 'heading');
+      title.setAttribute('aria-level', '2');
+      shell.setAttribute('aria-labelledby', title.id);
+      const close = el('button', 'lg-btn lg-btn-sm lg-adv-builder-close', '✕');
+      close.type = 'button';
+      close.title = 'Close';
+      close.setAttribute('aria-label', 'Close filter builder');
+      close.addEventListener('click', () => this._closePopup());
+      head.append(title, close);
+      const body = el('div', 'lg-adv-builder-body');
+      shell.append(head, body);
+      this._advPanel = body;
       this._advOpen = true;
       this._renderAdvBuilder();
-      this._openPopup(panel, { anchor: this.advBuilderBtn, ignore: this.advBuilderBtn });
-      if (this._popup) this._popup.adv = true;
+      const pos = this._advPos
+        ? { x: this._advPos.x, y: this._advPos.y, ignore: this.advBuilderBtn }
+        : { anchor: this.advBuilderBtn, ignore: this.advBuilderBtn };
+      this._openPopup(shell, pos);
+      if (this._popup) {
+        this._popup.adv = true;
+        this._popup.el.classList.add('lg-popup-adv');
+        this._bindAdvDrag(head);
+      }
       if (this.advBuilderBtn) {
         this.advBuilderBtn.classList.add('lg-active');
         this.advBuilderBtn.setAttribute('aria-expanded', 'true');
       }
-      const first = panel.querySelector('select, input, button');
+      const first = body.querySelector('select, input, button');
       if (first) first.focus();
     }
 
@@ -4029,6 +4113,6 @@
   LatticeGrid.aggregates = AGGS;
   LatticeGrid.sparkline = sparklineSvg;
   LatticeGrid.chartSvg = chartSvg;
-  LatticeGrid.version = '1.6.0';
+  LatticeGrid.version = '1.6.1';
   global.LatticeGrid = LatticeGrid;
 })(typeof window !== 'undefined' ? window : this);
