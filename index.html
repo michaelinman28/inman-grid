@@ -259,7 +259,7 @@
           <h3>What this example shows</h3>
           <ul>
             <li><b>Class Name</b> and <b>Parent Class:</b> a class and the class it inherits from. A blank parent is a root class</li>
-            <li><b>BKM:</b> the best known method for that class, when one is assigned</li>
+            <li><b>BKM:</b> the best known method for that class, when one is assigned. <b>All</b> opens a checkbox list, the same filter as Parent Class and Model Status</li>
             <li><b>Model Status:</b> Draft, In review, Published, or Retired</li>
             <li><b>Updated By</b> and <b>Last Updated Date:</b> who last changed the class, newest first</li>
             <li><b>Actions:</b> an eye to view and a pencil to edit. The line above the grid names the class you clicked</li>
@@ -270,7 +270,7 @@
 <pre class="code">columns: [
   { field: 'name',    header: 'Class Name', flex: 1, minWidth: 180 },
   { field: 'parent',  header: 'Parent Class', width: 170, filter: 'set' },
-  { field: 'bkm',     header: 'BKM', width: 200 },
+  { field: 'bkm',     header: 'BKM', width: 200, filter: 'set' },
   { field: 'status',  header: 'Model Status', width: 150, filter: 'set' },
   { field: 'updatedBy', header: 'Updated By', width: 170, filter: 'set' },
   { field: 'updated', header: 'Last Updated Date', type: 'date', width: 180, sort: 'desc' },
@@ -291,7 +291,7 @@
           <h3>What this example shows</h3>
           <ul>
             <li><b>Property Code:</b> the relationship, such as <b>hasComponent</b></li>
-            <li><b>BKM:</b> the best known method for that property, when one is assigned</li>
+            <li><b>BKM:</b> the best known method for that property, when one is assigned. <b>All</b> opens a checkbox list, the same filter as Property Type and Model Status</li>
             <li><b>Property Type:</b> Reference, Composition, Aggregation, or Attribute</li>
             <li><b>Source Class</b> and <b>Destination Class:</b> the two classes the property connects</li>
             <li><b>Cardinality:</b> how many destination values a source can have, such as <b>0..*</b> or <b>1</b></li>
@@ -303,7 +303,7 @@
           <h3>The columns</h3>
 <pre class="code">columns: [
   { field: 'code',        header: 'Property Code', width: 160 },
-  { field: 'bkm',         header: 'BKM', width: 200 },
+  { field: 'bkm',         header: 'BKM', width: 200, filter: 'set' },
   { field: 'type',        header: 'Property Type', width: 150, filter: 'set' },
   { field: 'source',      header: 'Source Class', width: 160, filter: 'set' },
   { field: 'destination', header: 'Destination Class', width: 170, filter: 'set' },
@@ -846,7 +846,7 @@
     const classColumns = [
       { field: 'name', header: 'Class Name', flex: 1, minWidth: 180 },
       { field: 'parent', header: 'Parent Class', width: 170, filter: 'set' },
-      { field: 'bkm', header: 'BKM', width: 210 },
+      { field: 'bkm', header: 'BKM', width: 210, filter: 'set' },
       { field: 'status', header: 'Model Status', width: 150, filter: 'set',
         render: (p) => (p.value ? '<span class="badge ' + MODEL_STATUS_CLASS[p.value] + '">' + escapeHtml(p.value) + '</span>' : '') },
       { field: 'updatedBy', header: 'Updated By', width: 170, filter: 'set' },
@@ -896,7 +896,7 @@
     ];
     const propertyColumns = [
       { field: 'code', header: 'Property Code', width: 160 },
-      { field: 'bkm', header: 'BKM', width: 200 },
+      { field: 'bkm', header: 'BKM', width: 200, filter: 'set' },
       { field: 'type', header: 'Property Type', width: 150, filter: 'set' },
       { field: 'source', header: 'Source Class', width: 160, filter: 'set' },
       { field: 'destination', header: 'Destination Class', width: 180, filter: 'set' },
