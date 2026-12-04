@@ -411,3 +411,8 @@
   .lg-find .lg-clearable { width: 120px; }
   .lg-sidebar { position: absolute; right: 0; top: 0; bottom: 0; z-index: 6; box-shadow: var(--lg-shadow); width: min(270px, 85%); }
 }
+
+/* Tree cell extras (treeCellStart / treeCellEnd) and the toolbar's centre slot (toolbarCenter) */
+.lg-tree-start { display: inline-flex; flex: none; }
+.lg-tree-end { display: inline-flex; flex: none; margin-left: auto; padding-left: 4px; }
+.lg-toolbar-center { display: flex; flex: none; }

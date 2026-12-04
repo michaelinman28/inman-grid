@@ -227,6 +227,12 @@ columns: [
 | `wrap` | grid's `wrapText` | `true` wraps long text onto several lines and makes the row taller to fit. `false` keeps it on one line with "…" |
 | `maxLines` | – | With wrapping on, show at most this many lines and end with "…" |
 | `exportFormatted` | `false` | Export the formatted text instead of the raw value |
+| `filterSplit` | – | With `filter: 'set'`, the separator of a list value such as `"Director, Gaffer"` (`','`). The set filter lists each item on its own, and a row matches when any of its items is ticked |
+| `filterValue(row)` | – | The value the column's filter tests, when it differs from the shown value |
+| `setValues()` | – | The set filter's choices, as `[{ key, label, count? }]`, instead of collecting them from the rows (handy when the server pages the rows) |
+| `totalValue(rows)` | – | The totals row asks this for the column's total, given the rows that pass the filters (for example, to avoid counting tree parents twice) |
+| `groupCellClass` | `false` | `true` also applies `cellClass` on group rows |
+| `inputMode` | `'decimal'` | The on-screen keyboard for a number column's editor (`'numeric'`, `'decimal'`, `'text'`…) |
 
 ---
 
@@ -240,6 +246,8 @@ columns: [
 | `theme` | `'light'` | `'light'` or `'dark'` |
 | `rowHeight` / `headerHeight` | `34` / `38` | Pixels |
 | `emptyMessage` | `'No rows to show'` | Shown when there are no rows |
+| `toolbarButtons` | `[]` | Extra toolbar buttons: `{ label, title, html?, className?, onClick }` |
+| `toolbarCenter` | – | HTML placed in the middle of the toolbar |
 | **Interface** | | |
 | `toolbar` | `true` | Top toolbar. `true` shows every item; an object shows only the items set to `true`: `quickFilter`, `find`, `undoRedo`, `expandCollapse`, `export`, `panels` |
 | `groupPanel` | `true` | Group-by drop bar |
@@ -267,9 +275,15 @@ columns: [
 | `pivotMode` / `pivotBy` | `false` / `[]` | Pivot table. See [Pivoting](#pivoting) |
 | `treeData` / `getTreePath(row)` | `false` / – | Hierarchy. See [Tree data](#tree-data) |
 | `treeColumnHeader` | `'Hierarchy'` | Header of the tree column |
+| `treeColumnField` | – | Makes the tree column editable, filterable and searchable as this field of each row. See [Tree data](#tree-data) |
+| `treeColumnFilter` | – | `{ value(row), setValues(), split }`: turns the tree column's filter into a set filter. See [Tree data](#tree-data) |
+| `treeCellStart(row)` / `treeCellEnd(row)` | – | HTML put at the start (before the indent) or right-hand end of each tree cell, such as a drag grip or row icons |
 | `masterDetail` / `detailRenderer` / `detailHeight` | `false` / – / `280` (px, or a function of the row) | See [Master / detail](#master--detail) |
 | `totalsRow` | `false` | Pinned totals row |
 | `pagination` / `pageSize` | `false` / `100` | Paging. See [Paging](#paging) |
+| `pageSizes` | `[25, 50, 100, 250, 1000]` | Choices in the pager's "Rows per page" list |
+| `serverSide` | `false` | `true` when the rows arrive already filtered and paged by a server: the grid does no filtering of its own |
+| `totalsLabel` | `'Total'` | Label of the totals row |
 | `externalFilter(row)` | – | Your own filter function: return `false` to hide a row |
 | `advancedFilter` | `false` | Show the advanced filter bar (one expression for every column) |
 | `rowClass(row)` | – | Extra CSS class for a row |
@@ -336,11 +350,13 @@ current filters. Shift+click selects a run of rows, and Space toggles the focuse
 - Alt+↑ / Alt+↓ moves the focused (or selected) rows from the keyboard.
 - Ctrl+Z undoes a move. The `rowsReordered` event fires, and your original `rows` array is updated to the
   new order.
-- Reordering is **paused** while a sort, filter, quick filter, grouping, pivot, tree data or pagination is
+- Reordering is **paused** while a sort, filter, quick filter, grouping, pivot or tree data is
   active, because the visible order is then not the real row order. The handles turn grey and their
   tooltip says what to clear. This matches how AG Grid's managed row dragging behaves.
 - From code: `grid.moveRows(['id1', 'id2'], 0)` moves those rows to the top. `grid.canReorderRows()` tells
   you whether reordering is currently allowed.
+- With paging on, rows can be dragged within the page shown, and the move applies to the full order.
+  Raise the page size to move a row further.
 
 ### Grouping and aggregation
 
@@ -374,6 +390,11 @@ Use this for data that is already a hierarchy, such as an org chart or folders. 
 ```
 
 Parent rows show their own values. Columns with `aggregate` roll up the parent plus everyone under it.
+
+`treeColumnField: 'title'` makes the tree column a real column: it can be edited in place, filtered (by
+typing, or as a set filter with `treeColumnFilter`), and the Quick filter searches it. A filter match keeps
+its parent rows. `treeCellStart(row)` and `treeCellEnd(row)` return HTML for the start and end of each tree
+cell, for example a drag grip and row action icons.
 
 ### Master / detail
 
@@ -457,7 +478,10 @@ grid.getPaginationInfo();       // { enabled, page, pageSize, pageCount, rowCoun
 
 When paging is on, a pager bar appears above the status bar, with page size, first, previous, next and
 last. Sorting, filtering and grouping still apply to all rows; paging just splits the result. Grouped
-rows are paged as they are displayed. Row reordering pauses while paging is on.
+rows are paged as they are displayed. With tree data a page holds `pageSize` top-level rows together with
+their sub-rows, so a parent and its children stay on one page. The pager hides itself while everything fits
+on one page at the smallest size, and `pageSizes` sets the sizes it offers. `grid.pageOfDisplayIndex(i)` tells
+you which page shows display row `i`.
 The `paginationChanged` event fires whenever paging is switched or the page changes, and the paging
 choice is included in `getState()` / `setState()`.
 
