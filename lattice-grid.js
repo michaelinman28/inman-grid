@@ -1,5 +1,5 @@
 /*!
- * Lattice Grid v1.6.2
+ * Lattice Grid v1.7.0
  * A dependency-free JavaScript data grid written from scratch.
  * MIT License.
  *
@@ -586,6 +586,9 @@
     flashChanges: true,
     rowClass: null,
     externalFilter: null,
+    serverSide: false, // true: rows arrive already filtered and paged (the grid does no filtering)
+    pageSizes: [25, 50, 100, 250, 1000], // choices in the pager's "Rows per page" list
+    totalsLabel: 'Total', // label of the totals row
     advancedFilter: false, // true shows one expression bar for the whole grid
     emptyMessage: 'No rows to show',
     contextMenuItems: null,
@@ -653,6 +656,16 @@
       this._dragCol = { special: 'drag', id: '__drag', header: '', width: 34, minWidth: 34, flex: 0, pinned: 'left', resizable: false, sortable: false, filterType: null, def: {} };
       this._selCol = { special: 'sel', id: '__sel', header: '', width: 44, minWidth: 44, flex: 0, pinned: 'left', resizable: false, sortable: false, filterType: null, def: {} };
       this._groupCol = { special: 'group', id: '__group', header: this.o.treeData ? this.o.treeColumnHeader : this.o.groupColumnHeader, width: this.o.groupColumnWidth, minWidth: 100, flex: 0, pinned: 'left', resizable: true, sortable: true, filterType: null, def: {} };
+      // With treeData, `treeColumnField` makes the tree column
+      // editable as that field of each row (e.g. a task's title).
+      if (this.o.treeData && this.o.treeColumnField) { this._groupCol.field = this.o.treeColumnField; this._groupCol.def = { editable: true }; this._groupCol.filterType = 'text'; }
+      // `treeColumnFilter: { value(row), setValues(), split }` makes the tree
+      // column's filter a dropdown of choices; value(row) lists the choices a row belongs to.
+      if (this.o.treeData && this.o.treeColumnField && this.o.treeColumnFilter) {
+        const f = this.o.treeColumnFilter;
+        this._groupCol.filterType = 'set';
+        Object.assign(this._groupCol.def, { filterValue: f.value, setValues: f.setValues, filterSplit: f.split || ',' });
+      }
 
       this._initColumns(this.o.columns);
       this._initialState = this.getState();
@@ -769,6 +782,9 @@
       if (col.generated) return n.agg ? n.agg[col.aggKey] : null;
       if (col.special === 'group') return n.group || n.tree ? n.key : null;
       if (col.special) return null;
+      // The totals row asks the column for its total (`totalValue`, given the
+      // rows passing the filters) instead of summing every row, which double counts a tree's parents.
+      if (n === this.root && col.def && col.def.totalValue) return col.def.totalValue(n.leafs.map((l) => l.data));
       if (n.group) {
         if (col.agg && n.agg && col.id in n.agg) return n.agg[col.id];
         if (n.col && n.col.id === col.id) return n.key;
@@ -793,12 +809,19 @@
       const n = e.node;
       if (this._isUtil(col)) return '';
       if (col.special === 'group') {
-        if (e.kind === 'total') return 'Total';
+        if (e.kind === 'total') return this.o.totalsLabel || 'Total';
         return (n.group || n.tree) && n.keyText != null ? n.keyText : '';
       }
       const v = this._cellValue(col, n);
       const aggCell = e.kind === 'total' || n.group || (n.tree && n.children.length > 0 && !!col.agg);
       return this._fmt(col, v, aggCell ? null : n.data, aggCell);
+    }
+    /** The items of a list value when the column sets `filterSplit`, else null. */
+    _splitParts(col, v) {
+      const sep = col.def && col.def.filterSplit;
+      if (!sep) return null;
+      const parts = v == null ? [] : String(v).split(sep).map((x) => x.trim()).filter(Boolean);
+      return parts.length ? parts : [''];
     }
     _setKey(col, v) {
       if (v == null || v === '') return '(Blanks)';
@@ -825,7 +848,8 @@
       return s;
     }
     _isEditable(col, e) {
-      if (this.o.readOnly || !e || !col || col.special || col.generated || !col.def) return false;
+      const treeEdit = col && col.special === 'group' && this.o.treeData && this.o.treeColumnField;
+      if (this.o.readOnly || !e || !col || (col.special && !treeEdit) || col.generated || !col.def) return false;
       const n = e.node;
       if (!n.data) return false;
       if (e.kind !== 'leaf' && !(n.tree && !col.agg)) return false;
@@ -978,14 +1002,19 @@
     }
 
     _passes(n) {
+      if (this.o.serverSide) return true; // The server already filtered
       for (const [id, m] of this.filters) {
-        const c = this.colMap.get(id);
-        if (c && !this._matchFilter(c, m, this._val(c, n.data))) return false;
+        const c = this._colById(id); // Includes the tree column
+        if (c && !this._matchFilter(c, m, c.def && c.def.filterValue ? c.def.filterValue(n.data) : this._val(c, n.data))) return false;
       }
       if (this._advFn && !this._advFn(n)) return false;
       if (this.o.externalFilter && !this.o.externalFilter(n.data)) return false;
       if (this.quickFilter) {
-        if (n._q == null) n._q = this.cols.map((c) => this._fmt(c, this._val(c, n.data), n.data)).join('\u0001').toLowerCase();
+        if (n._q == null) {
+          // The tree column's own field (e.g. a task's title) is searched too
+          const qcols = this._groupCol.field && this.o.treeData ? [this._groupCol].concat(this.cols) : this.cols;
+          n._q = qcols.map((c) => this._fmt(c, this._val(c, n.data), n.data)).join('\u0001').toLowerCase();
+        }
         for (const w of this._qWords) if (n._q.indexOf(w) < 0) return false;
       }
       return true;
@@ -994,7 +1023,8 @@
     _matchFilter(col, m, v) {
       if (m.type === 'set') {
         if (!m._set) Object.defineProperty(m, '_set', { value: new Set(m.values), enumerable: false });
-        return m._set.has(this._setKey(col, v));
+        const parts = this._splitParts(col, v); // A list matches if any item does
+        return parts ? parts.some((p) => m._set.has(this._setKey(col, p))) : m._set.has(this._setKey(col, v));
       }
       if (m.type === 'text') {
         const s = v == null ? '' : String(v).toLowerCase();
@@ -1175,12 +1205,25 @@
       };
       walk(this.topNodes || [], 0);
       this.allDisplay = out;
+      // In tree mode a page holds `pageSize` top-level rows with
+      // their sub-rows, so a parent and its children stay on the same page.
+      // `_pageStarts[p]` is where page p begins in allDisplay.
+      const starts = [];
       if (this.o.pagination) {
         const size = this.o.pageSize;
-        const pages = Math.max(1, Math.ceil(out.length / size));
-        this.page = clamp(this.page, 0, pages - 1);
-        this.display = out.slice(this.page * size, (this.page + 1) * size);
+        let tops = 0;
+        out.forEach((e, i) => {
+          const top = this.o.treeData ? e.level === 0 && e.kind !== 'detail' : e.kind !== 'detail';
+          if (top) { if (tops % size === 0) starts.push(i); tops++; }
+        });
+        this._topCount = tops;
+        if (!starts.length) starts.push(0);
+        this._pageStarts = starts;
+        this.page = clamp(this.page, 0, starts.length - 1);
+        this.display = out.slice(starts[this.page], this.page + 1 < starts.length ? starts[this.page + 1] : out.length);
       } else {
+        this._pageStarts = [0];
+        this._topCount = out.length;
         this.display = out;
       }
       this._computeOffsets();
@@ -1390,8 +1433,17 @@
       if (has('quickFilter')) tb.append(qWrap);
       if (has('find')) { this.findInput = f; this.findInfo = info; tb.append(fw); }
       tb.append(el('div', 'lg-spacer'));
+      // `toolbarCenter` (HTML) sits centred between the filter and the buttons.
+      if (this.o.toolbarCenter) { const c = el('div', 'lg-toolbar-center'); c.innerHTML = this.o.toolbarCenter; tb.append(c, el('div', 'lg-spacer')); }
       if (has('undoRedo')) tb.append(mkBtn('↶', 'Undo (Ctrl+Z)', () => this.undo()), mkBtn('↷', 'Redo (Ctrl+Y)', () => this.redo()));
       if (has('expandCollapse')) tb.append(mkBtn('Expand', 'Expand all groups', () => this.expandAll()), mkBtn('Collapse', 'Collapse all groups', () => this.collapseAll()));
+      // extra buttons from the page, after Expand/Collapse.
+      // { label, title, html?, className?, onClick }
+      for (const b of this.o.toolbarButtons || []) {
+        const btn = mkBtn(b.label, b.title, (e) => b.onClick(e), b.className);
+        if (b.html) { btn.innerHTML = b.html; btn.setAttribute('aria-label', b.label); }
+        tb.append(btn);
+      }
       if (has('export')) tb.append(mkBtn('CSV', 'Export to CSV', () => this.exportCsv()), mkBtn('Excel', 'Export to Excel (.xlsx)', () => this.exportExcel()));
       if (this.o.sideBar && has('panels')) tb.append(mkBtn('☰ Panels', 'Toggle columns & filters panel', () => this.toggleSideBar()));
       return tb;
@@ -1492,7 +1544,7 @@
       vis.forEach((c, i) => main.appendChild(this._headerCell(c, i)));
       H.appendChild(main);
       total += o.headerHeight;
-      if (o.floatingFilters && vis.some((c) => c.filterType && !c.special && !c.generated)) {
+      if (o.floatingFilters && vis.some((c) => c.filterType && (!c.special || c.special === 'group') && !c.generated)) { // Tree column
         const ff = el('div', 'lg-hrow');
         ff.style.height = o.floatingFilterHeight + 'px';
         ff.style.width = this.totalWidth + 'px';
@@ -1569,7 +1621,7 @@
 
     _floatingCell(c) {
       const d = this._cellBase('lg-hcell lg-ffcell', c);
-      if (!c.filterType || c.special || c.generated) return d;
+      if (!c.filterType || (c.special && c.special !== 'group') || c.generated) return d; // Tree column
       const m = this.filters.get(c.id);
       if (c.filterType === 'set') {
         const b = el('button', 'lg-btn lg-ff-set', m ? m.values.length + ' selected' : 'All');
@@ -1750,7 +1802,7 @@
         const wrap = el('div', 'lg-gcell');
         wrap.style.paddingLeft = (total ? 0 : e.level * 18) + 'px';
         if (total) {
-          wrap.appendChild(el('span', 'lg-gkey', 'Total'));
+          wrap.appendChild(el('span', 'lg-gkey', o.totalsLabel || 'Total'));
         } else {
           const expandable = this._isGroupLike(n) && n.children.length > 0;
           if (expandable) {
@@ -1773,12 +1825,26 @@
             if (n.group || n.children.length) wrap.appendChild(el('span', 'lg-gcount', '(' + intFmt.format(n.leafs.length) + ')'));
           }
         }
+        // `treeCellStart(row)` puts HTML (e.g. a drag grip) at the start of
+        // the tree cell, before the indent, so it lines up on every row.
+        if (!total && o.treeCellStart && n.data) {
+          const html = o.treeCellStart(n.data);
+          if (html) { const st = el('span', 'lg-tree-start'); st.innerHTML = html; d.appendChild(st); }
+        }
         d.appendChild(wrap);
+        // `treeCellEnd(row)` puts HTML (e.g. row action icons) at the
+        // right-hand end of the tree cell.
+        if (!total && o.treeCellEnd && n.data) {
+          const html = o.treeCellEnd(n.data);
+          if (html) { const en = el('span', 'lg-tree-end'); en.innerHTML = html; d.appendChild(en); }
+        }
         return d;
       }
 
       const val = this._cellValue(col, n);
-      const isAgg = total || e.kind === 'group';
+      // A tree parent that is a row of its own (n.data) renders like any row
+      // (render, cellClass), instead of as a group's aggregate.
+      const isAgg = total || (e.kind === 'group' && !(n.tree && n.data));
       const span = el('span', 'lg-txt');
       if (this._isWrap(col)) {
         d.classList.add('lg-wrap');
@@ -1807,7 +1873,7 @@
         d.appendChild(ch);
       }
       d.appendChild(span);
-      if (!isAgg && col.def.cellClass) {
+      if ((!isAgg || (total && col.def.totalValue) || (isAgg && col.def.groupCellClass)) && col.def.cellClass) { // TotalValue cells (and group totals with `groupCellClass`) take cellClass too
         const cc = typeof col.def.cellClass === 'function' ? col.def.cellClass({ value: val, data: n.data }) : col.def.cellClass;
         if (cc) String(cc).split(/\s+/).filter(Boolean).forEach((c) => d.classList.add(c));
       }
@@ -1889,21 +1955,27 @@
     _renderPager() {
       const p = this.pagerEl;
       if (!p) return;
-      p.style.display = this.o.pagination ? '' : 'none';
-      p.innerHTML = '';
-      if (!this.o.pagination) return;
+      // The pager shows only when there's more than one page
+      // (or the page size was changed from the smallest), counts top-level rows, and its
+      // buttons are big enough to tap.
       const size = this.o.pageSize;
-      const total = this.allDisplay.length;
+      const total = this._topCount || 0;
       const pages = Math.max(1, Math.ceil(total / size));
+      const smallest = Math.min.apply(null, (this.o.pageSizes && this.o.pageSizes.length ? this.o.pageSizes : [size]).concat([size]));
+      const show = this.o.pagination && (pages > 1 || (size > smallest && total > smallest));
+      p.style.display = show ? '' : 'none';
+      p.innerHTML = '';
+      if (!show) return;
       const sel = el('select');
-      const sizes = [25, 50, 100, 250, 1000];
+      const sizes = (this.o.pageSizes && this.o.pageSizes.length ? this.o.pageSizes : [25, 50, 100, 250, 1000]).slice();
       if (sizes.indexOf(size) < 0) { sizes.push(size); sizes.sort((a, b) => a - b); }
       sizes.forEach((n) => { const op = el('option', null, String(n)); op.value = n; sel.appendChild(op); });
       sel.value = String(size);
       sel.addEventListener('change', () => this.setPageSize(+sel.value));
       const from = total ? this.page * size + 1 : 0, to = Math.min(total, (this.page + 1) * size);
       const mk = (t, title, pg, dis) => { const b = el('button', 'lg-btn lg-btn-sm', t); b.type = 'button'; b.title = title; b.disabled = dis; b.addEventListener('click', () => this.setPage(pg)); return b; };
-      p.append(el('span', null, 'Page size:'), sel, el('span', null, intFmt.format(from) + '–' + intFmt.format(to) + ' of ' + intFmt.format(total)),
+      sel.setAttribute('aria-label', 'Rows per page');
+      p.append(el('span', null, 'Rows per page'), sel, el('span', null, intFmt.format(from) + '–' + intFmt.format(to) + ' of ' + intFmt.format(total)),
         mk('«', 'First page', 0, this.page === 0), mk('‹', 'Previous page', this.page - 1, this.page === 0),
         el('span', null, 'Page ' + (this.page + 1) + ' of ' + pages),
         mk('›', 'Next page', this.page + 1, this.page >= pages - 1), mk('»', 'Last page', pages - 1, this.page >= pages - 1));
@@ -1932,8 +2004,15 @@
       this.o.pageSize = Math.floor(n);
       this.setPage(0);
     }
+    /** The page that shows allDisplay[i]. */
+    pageOfDisplayIndex(i) {
+      const s = this._pageStarts || [0];
+      let p = 0;
+      while (p + 1 < s.length && s[p + 1] <= i) p++;
+      return p;
+    }
     getPaginationInfo() {
-      const size = this.o.pageSize, total = this.allDisplay.length;
+      const size = this.o.pageSize, total = this._topCount || 0;
       return { enabled: !!this.o.pagination, page: this.page, pageSize: size, pageCount: this.o.pagination ? Math.max(1, Math.ceil(total / size)) : 1, rowCount: total };
     }
 
@@ -2438,7 +2517,7 @@
       } else {
         input = el('input', 'lg-editor');
         input.type = type === 'date' ? 'date' : 'text';
-        if (type === 'number') input.inputMode = 'decimal';
+        if (type === 'number') input.inputMode = col.def.inputMode || 'decimal'; // InputMode
         input.value = initial != null && type !== 'date' ? initial : val == null ? '' : String(val);
       }
       input.setAttribute('aria-label', 'Edit ' + col.header);
@@ -2710,7 +2789,8 @@
       if (this.o.treeData) return 'not available for tree data';
       if (this.pivotMode) return 'turn off pivot mode to reorder rows';
       if (this.groupCols.length) return 'remove row grouping to reorder rows';
-      if (this.o.pagination) return 'turn off paging to reorder rows';
+      // Rows can be dragged within the page shown; the move
+      // applies to the full order (raise the page size to move a row further).
       return null;
     }
     canReorderRows() { return !this._reorderBlockReason(); }
@@ -3485,13 +3565,24 @@
     _uniqueValues(col) {
       let u = this._uvCache.get(col.id);
       if (u) return u;
+      // `setValues` gives a set filter its choices (e.g. from the
+      // server when only one page of rows is loaded): [{ key, label, count? }].
+      if (col.def && typeof col.def.setValues === 'function') {
+        u = col.def.setValues().map((v) => ({ key: v.key, raw: v.key, label: v.label, count: v.count }));
+        this._uvCache.set(col.id, u);
+        return u;
+      }
       const map = new Map();
       for (const n of this.nodes) {
         const v = this._val(col, n.data);
-        const k = this._setKey(col, v);
-        const x = map.get(k);
-        if (x) x.count++;
-        else map.set(k, { key: k, raw: v, label: k === '(Blanks)' ? '(Blanks)' : this._fmt(col, v, n.data), count: 1 });
+        // `filterSplit` lists each item of a list value (e.g. "A, B") on its own.
+        const parts = this._splitParts(col, v);
+        for (const p of parts || [v]) {
+          const k = this._setKey(col, p);
+          const x = map.get(k);
+          if (x) x.count++;
+          else map.set(k, { key: k, raw: p, label: k === '(Blanks)' ? '(Blanks)' : parts ? String(p) : this._fmt(col, p, n.data), count: 1 });
+        }
       }
       u = Array.from(map.values()).sort((a, b) => compareValues(a.raw, b.raw));
       this._uvCache.set(col.id, u);
@@ -3531,7 +3622,7 @@
             cb.type = 'checkbox';
             cb.checked = cur.has(v.key);
             cb.dataset.key = v.key;
-            it.append(cb, el('span', 'lg-set-label', v.label), el('span', 'lg-set-count', intFmt.format(v.count)));
+            it.append(cb, el('span', 'lg-set-label', v.label), el('span', 'lg-set-count', v.count == null ? '' : intFmt.format(v.count)));
             list.appendChild(it);
           });
           if (shown.length > LIMIT) list.appendChild(el('div', 'lg-set-more', '+' + intFmt.format(shown.length - LIMIT) + ' more — refine the search'));
@@ -4119,6 +4210,6 @@
   LatticeGrid.aggregates = AGGS;
   LatticeGrid.sparkline = sparklineSvg;
   LatticeGrid.chartSvg = chartSvg;
-  LatticeGrid.version = '1.6.2';
+  LatticeGrid.version = '1.7.0';
   global.LatticeGrid = LatticeGrid;
 })(typeof window !== 'undefined' ? window : this);
