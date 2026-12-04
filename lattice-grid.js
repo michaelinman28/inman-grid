@@ -1,5 +1,5 @@
 /*!
- * Lattice Grid v1.6.1
+ * Lattice Grid v1.6.2
  * A dependency-free JavaScript data grid written from scratch.
  * MIT License.
  *
@@ -1214,7 +1214,7 @@
       for (let i = 0; i < disp.length; i++) {
         const e = disp[i];
         offs[i] = y;
-        let h = e.kind === 'detail' ? o.detailHeight : o.rowHeight;
+        let h = e.kind === 'detail' ? (typeof o.detailHeight === 'function' ? o.detailHeight(e.node.data) : o.detailHeight) : o.rowHeight;
         if (this._hasWrap && e.kind !== 'detail') h = Math.max(h, this._wrapHeight(e, wrapCols));
         y += h;
       }
@@ -2086,7 +2086,7 @@
       });
       vp.addEventListener('keydown', (e) => this._onKeyDown(e));
       vp.addEventListener('copy', (e) => {
-        if (this.editing || !this.focus || (e.target !== vp && !this.bodyEl.contains(e.target)) || (e.target.closest && e.target.closest('.lg-detail'))) return;
+        if (this.editing || !this.focus || (e.target !== vp && !this.bodyEl.contains(e.target)) || this._inOwnDetail(e.target)) return;
         e.preventDefault();
         const t = this._rangeToTsv(false);
         this._clip = t;
@@ -2094,7 +2094,7 @@
         this._toast('Copied ' + this._rangeCellCount() + ' cell(s)');
       });
       vp.addEventListener('paste', (e) => {
-        if (this.editing || (e.target !== vp && !this.bodyEl.contains(e.target)) || (e.target.closest && e.target.closest('.lg-detail'))) return;
+        if (this.editing || (e.target !== vp && !this.bodyEl.contains(e.target)) || this._inOwnDetail(e.target)) return;
         e.preventDefault();
         this._pasteTsv(e.clipboardData.getData('text/plain'));
       });
@@ -2125,6 +2125,12 @@
       });
     }
 
+    // Events inside one of this grid's row details belong to the detail. A grid that is itself
+    // inside another grid's detail (a child table) still handles its own events.
+    _inOwnDetail(t) {
+      const d = t && t.closest && t.closest('.lg-detail');
+      return !!d && this.rootEl.contains(d);
+    }
     _cellFromEvent(e) {
       const cell = e.target.closest && e.target.closest('.lg-cell');
       if (!cell) return null;
@@ -2225,7 +2231,7 @@
 
     _onBodyMouseDown(e) {
       const t = e.target;
-      if (t.closest('.lg-detail')) return;
+      if (this._inOwnDetail(t)) return;
       if (this.editing && t.closest('.lg-editor')) return;
       const p = this._cellFromEvent(e);
       if (!p) return;
@@ -2326,7 +2332,7 @@
     _onKeyDown(e) {
       if (this.editing) return;
       if (e.target !== this.viewport && !this.bodyEl.contains(e.target)) return;
-      if (e.target.closest && e.target.closest('.lg-detail')) return;
+      if (this._inOwnDetail(e.target)) return;
       const ctrl = e.ctrlKey || e.metaKey;
       const k = e.key;
       const lk = k.length === 1 ? k.toLowerCase() : k;
@@ -3937,7 +3943,7 @@
     }
 
     _onContextMenu(e) {
-      if (!this.o.contextMenu || e.target.closest('.lg-detail')) return;
+      if (!this.o.contextMenu || this._inOwnDetail(e.target)) return;
       e.preventDefault();
       const p = this._cellFromEvent(e);
       if (p && !this._inRange(p)) this._setRange(p, p);
@@ -4113,6 +4119,6 @@
   LatticeGrid.aggregates = AGGS;
   LatticeGrid.sparkline = sparklineSvg;
   LatticeGrid.chartSvg = chartSvg;
-  LatticeGrid.version = '1.6.1';
+  LatticeGrid.version = '1.6.2';
   global.LatticeGrid = LatticeGrid;
 })(typeof window !== 'undefined' ? window : this);

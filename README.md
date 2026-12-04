@@ -267,7 +267,7 @@ columns: [
 | `pivotMode` / `pivotBy` | `false` / `[]` | Pivot table. See [Pivoting](#pivoting) |
 | `treeData` / `getTreePath(row)` | `false` / – | Hierarchy. See [Tree data](#tree-data) |
 | `treeColumnHeader` | `'Hierarchy'` | Header of the tree column |
-| `masterDetail` / `detailRenderer` / `detailHeight` | `false` / – / `280` | See [Master / detail](#master--detail) |
+| `masterDetail` / `detailRenderer` / `detailHeight` | `false` / – / `280` (px, or a function of the row) | See [Master / detail](#master--detail) |
 | `totalsRow` | `false` | Pinned totals row |
 | `pagination` / `pageSize` | `false` / `100` | Paging. See [Paging](#paging) |
 | `externalFilter(row)` | – | Your own filter function: return `false` to hide a row |
@@ -392,6 +392,18 @@ Rows get a ▶ that opens a full-width panel. You decide what goes in it:
   },
 }
 ```
+
+A grid inside a detail panel is a full grid of its own: you can click, edit, copy and paste in it.
+The outer grid leaves events inside its own detail panels alone.
+
+`detailHeight` can also be a function of the row, so each panel fits what it holds:
+
+```js
+detailHeight: (row) => 40 + Math.min(row.orders.length, 8) * 30,
+```
+
+To change a panel's height after it opens (say, once its data has loaded), make the function return
+the new height, then call `grid.refresh()`.
 
 ### Wrapping text
 
