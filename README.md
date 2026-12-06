@@ -261,6 +261,7 @@ columns: [
 | **Selection and editing** | | |
 | `selection` | `null` | `'single'` or `'multiple'` row selection with checkboxes |
 | `rowClickSelection` | `false` | Clicking a row also selects it |
+| `selectionColumn` | `true` | Show the tick-box column when `selection` is on; `false` hides it (select by clicking rows with `rowClickSelection`) |
 | `rangeSelection` | `true` | Multi-cell range selection |
 | `fillHandle` | `true` | Drag-to-fill handle |
 | `readOnly` | `false` | Turns off all editing |
