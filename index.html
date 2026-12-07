@@ -219,7 +219,11 @@
 
     <section class="panel" id="panel-models">
       <div class="controls">
-        <span class="hint" id="modelAction">Prefix, title, version, author, last updated date, model status, and an actions column.</span>
+        <div class="picker">
+          <button id="modelPickerBtn" type="button" aria-haspopup="true" aria-expanded="false">☰ Columns ▾</button>
+          <div class="picker-menu" id="modelPicker" hidden></div>
+        </div>
+        <span class="hint" id="modelAction">Prefix, title, version, class and property counts, author, last updated date, model status, and an actions column.</span>
       </div>
       <div class="simple-host" id="modelsGrid"></div>
       <div class="info">
@@ -229,6 +233,8 @@
             <li><b>Prefix, Title, Author:</b> text columns. Author and model status use a checkbox filter (<b>All</b>)</li>
             <li>Two versions of <b>Minimal Financial Services Ontology</b>: <b>1.0</b> Published and <b>1.1</b> In review</li>
             <li><b>Version:</b> sorts as a version (1.10 comes after 1.9), including a <kbd>-beta</kbd> suffix</li>
+            <li><b>Classes, Data Properties, Object Properties:</b> how many of each that version of the model contains, counted from the rows on the Classes and Properties tabs</li>
+            <li><b>☰ Columns:</b> tick or untick a column to show or hide it</li>
             <li><b>Last Updated Date:</b> a date column, newest first</li>
             <li><b>Model Status:</b> Draft, In review, Published, or Retired, shown as a badge</li>
             <li><b>Actions:</b> an eye to view, a pencil to edit, and a download icon. The line above the grid names the row you clicked. Download saves that row as a JSON file</li>
@@ -240,6 +246,9 @@
   { field: 'prefix',  header: 'Prefix', width: 110, filter: 'set' },
   { field: 'title',   header: 'Title', flex: 1, minWidth: 180 },
   { field: 'version', header: 'Version', width: 120, comparator: cmpVersion },
+  { field: 'classes',          header: 'Classes', type: 'number', width: 110 },
+  { field: 'dataProperties',   header: 'Data Properties', type: 'number', width: 150 },
+  { field: 'objectProperties', header: 'Object Properties', type: 'number', width: 160 },
   { field: 'author',  header: 'Author', width: 170, filter: 'set' },
   { field: 'updated', header: 'Last Updated Date', type: 'date', width: 180, sort: 'desc' },
   { field: 'status',  header: 'Model Status', width: 140, filter: 'set',
@@ -253,8 +262,12 @@
 
     <section class="panel" id="panel-classes">
       <div class="controls">
+        <div class="picker">
+          <button id="classPickerBtn" type="button" aria-haspopup="true" aria-expanded="false">☰ Columns ▾</button>
+          <div class="picker-menu" id="classPicker" hidden></div>
+        </div>
         <button id="classGrouping" type="button" aria-pressed="false">Grouping: Off</button>
-        <span class="hint" id="classAction">Class name, parent class, BKM, model status, updated by, last updated date, and view and edit actions.</span>
+        <span class="hint" id="classAction">Class name, parent class, BKM, data and object property counts, model status, updated by, last updated date, and view and edit actions.</span>
       </div>
       <div class="simple-host" id="classesGrid"></div>
       <div class="info">
@@ -264,6 +277,8 @@
             <li><b>Class Name</b> and <b>Parent Class:</b> a class and the class it inherits from. A blank parent is a root class</li>
             <li><b>Grouping:</b> starts off, with no group bar and a flat list. Turning it on shows the bar and groups by <b>Parent Class</b></li>
             <li><b>BKM:</b> the ontology name, <b>Minimal Financial Services Ontology</b>, on every class. <b>All</b> opens a checkbox list, the same filter as Parent Class and Model Status</li>
+            <li><b>Data Properties</b> and <b>Object Properties:</b> how many properties of each type have this class as their source class, counted from the Properties tab. Inherited properties are not counted</li>
+            <li><b>☰ Columns:</b> tick or untick a column to show or hide it</li>
             <li><b>Model Status:</b> Draft, In review, Published, or Retired</li>
             <li><b>Updated By</b> and <b>Last Updated Date:</b> who last changed the class, newest first</li>
             <li><b>Actions:</b> an eye to view and a pencil to edit. The line above the grid names the class you clicked</li>
@@ -275,6 +290,8 @@
   { field: 'name',    header: 'Class Name', flex: 1, minWidth: 180 },
   { field: 'parent',  header: 'Parent Class', width: 170, filter: 'set' },
   { field: 'bkm',     header: 'BKM', width: 200, filter: 'set' },
+  { field: 'dataProperties',   header: 'Data Properties', type: 'number', width: 150 },
+  { field: 'objectProperties', header: 'Object Properties', type: 'number', width: 160 },
   { field: 'status',  header: 'Model Status', width: 150, filter: 'set' },
   { field: 'updatedBy', header: 'Updated By', width: 170, filter: 'set' },
   { field: 'updated', header: 'Last Updated Date', type: 'date', width: 180, sort: 'desc' },
@@ -287,6 +304,10 @@
 
     <section class="panel" id="panel-properties">
       <div class="controls">
+        <div class="picker">
+          <button id="propertyPickerBtn" type="button" aria-haspopup="true" aria-expanded="false">☰ Columns ▾</button>
+          <div class="picker-menu" id="propertyPicker" hidden></div>
+        </div>
         <button id="propertyGrouping" type="button" aria-pressed="false">Grouping: Off</button>
         <span class="hint" id="propertyAction">Property code, BKM, property type, source and destination class, cardinality, model status, last updated date, and view and edit actions.</span>
       </div>
@@ -300,6 +321,7 @@
             <li><b>Property Type:</b> Object or Data</li>
             <li><b>Source Class</b> and <b>Destination Class:</b> the two classes an object property connects. A data property's destination is the XSD type name: string, decimal, or dateTime</li>
             <li><b>Grouping:</b> starts off, with no group bar and a flat list. Turning it on shows the bar and groups by <b>Source Class</b></li>
+            <li><b>☰ Columns:</b> tick or untick a column to show or hide it</li>
             <li><b>Cardinality:</b> how many destination values a source can have, such as <b>0..*</b> or <b>1</b></li>
             <li><b>Model Status</b> and <b>Last Updated Date:</b> Draft, In review, Published, or Retired, newest first</li>
             <li><b>Action:</b> an eye to view and a pencil to edit. The line above the grid names the property you clicked</li>
@@ -785,6 +807,9 @@
       { field: 'prefix', header: 'Prefix', width: 110, filter: 'set' },
       { field: 'title', header: 'Title', flex: 1, minWidth: 180 },
       { field: 'version', header: 'Version', width: 120, comparator: cmpVersion },
+      { field: 'classes', header: 'Classes', type: 'number', width: 110 },
+      { field: 'dataProperties', header: 'Data Properties', type: 'number', width: 150 },
+      { field: 'objectProperties', header: 'Object Properties', type: 'number', width: 160 },
       { field: 'author', header: 'Author', width: 170, filter: 'set' },
       { field: 'updated', header: 'Last Updated Date', type: 'date', width: 180, sort: 'desc' },
       { field: 'status', header: 'Model Status', width: 150, filter: 'set',
@@ -829,18 +854,22 @@
     }, true);
 
     // ---------- Classes example ----------
+    // addedIn is the model version a class or property first appears in. The counts on the Models
+    // tab use it: version 1.0 holds everything added in 1.0, version 1.1 holds that plus what 1.1 adds.
     const classRows = [
-      { id: 1, name: 'Party', parent: '', bkm: 'Minimal Financial Services Ontology', status: 'Published', updatedBy: 'Avery Chen', updated: '2026-09-15' },
-      { id: 2, name: 'Customer', parent: 'Party', bkm: 'Minimal Financial Services Ontology', status: 'Published', updatedBy: 'Avery Chen', updated: '2026-09-15' },
-      { id: 3, name: 'Financial Account', parent: '', bkm: 'Minimal Financial Services Ontology', status: 'Published', updatedBy: 'Avery Chen', updated: '2026-09-18' },
-      { id: 4, name: 'Checking Account', parent: 'Financial Account', bkm: 'Minimal Financial Services Ontology', status: 'Published', updatedBy: 'Sam Okafor', updated: '2026-10-02' },
-      { id: 5, name: 'Savings Account', parent: 'Financial Account', bkm: 'Minimal Financial Services Ontology', status: 'In review', updatedBy: 'Jordan Patel', updated: '2026-12-03' },
-      { id: 6, name: 'Transaction', parent: '', bkm: 'Minimal Financial Services Ontology', status: 'Published', updatedBy: 'Riley Novak', updated: '2026-09-20' },
+      { id: 1, name: 'Party', parent: '', bkm: 'Minimal Financial Services Ontology', addedIn: '1.0', status: 'Published', updatedBy: 'Avery Chen', updated: '2026-09-15' },
+      { id: 2, name: 'Customer', parent: 'Party', bkm: 'Minimal Financial Services Ontology', addedIn: '1.0', status: 'Published', updatedBy: 'Avery Chen', updated: '2026-09-15' },
+      { id: 3, name: 'Financial Account', parent: '', bkm: 'Minimal Financial Services Ontology', addedIn: '1.0', status: 'Published', updatedBy: 'Avery Chen', updated: '2026-09-18' },
+      { id: 4, name: 'Checking Account', parent: 'Financial Account', bkm: 'Minimal Financial Services Ontology', addedIn: '1.0', status: 'Published', updatedBy: 'Sam Okafor', updated: '2026-10-02' },
+      { id: 5, name: 'Savings Account', parent: 'Financial Account', bkm: 'Minimal Financial Services Ontology', addedIn: '1.1', status: 'In review', updatedBy: 'Jordan Patel', updated: '2026-12-03' },
+      { id: 6, name: 'Transaction', parent: '', bkm: 'Minimal Financial Services Ontology', addedIn: '1.0', status: 'Published', updatedBy: 'Riley Novak', updated: '2026-09-20' },
     ];
     const classColumns = [
       { field: 'name', header: 'Class Name', flex: 1, minWidth: 180 },
       { field: 'parent', header: 'Parent Class', width: 170, filter: 'set' },
       { field: 'bkm', header: 'BKM', width: 210, filter: 'set' },
+      { field: 'dataProperties', header: 'Data Properties', type: 'number', width: 150 },
+      { field: 'objectProperties', header: 'Object Properties', type: 'number', width: 160 },
       { field: 'status', header: 'Model Status', width: 150, filter: 'set',
         render: (p) => (p.value ? '<span class="badge ' + MODEL_STATUS_CLASS[p.value] + '">' + escapeHtml(p.value) + '</span>' : '') },
       { field: 'updatedBy', header: 'Updated By', width: 170, filter: 'set' },
@@ -882,13 +911,13 @@
 
     // ---------- Properties example ----------
     const propertyRows = [
-      { id: 1, code: 'ownsAccount', bkm: 'Minimal Financial Services Ontology', type: 'Object', cardinality: '0..*', source: 'Customer', destination: 'Financial Account', status: 'Published', updated: '2026-09-15' },
-      { id: 2, code: 'hasTransaction', bkm: 'Minimal Financial Services Ontology', type: 'Object', cardinality: '0..*', source: 'Financial Account', destination: 'Transaction', status: 'Published', updated: '2026-09-20' },
-      { id: 3, code: 'accountNumber', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Financial Account', destination: 'string', status: 'Published', updated: '2026-09-18' },
-      { id: 4, code: 'balance', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Financial Account', destination: 'decimal', status: 'Published', updated: '2026-09-18' },
-      { id: 5, code: 'amount', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Transaction', destination: 'decimal', status: 'Published', updated: '2026-09-20' },
-      { id: 6, code: 'currency', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Transaction', destination: 'string', status: 'Published', updated: '2026-09-20' },
-      { id: 7, code: 'timestamp', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Transaction', destination: 'dateTime', status: 'In review', updated: '2026-12-03' },
+      { id: 1, code: 'ownsAccount', bkm: 'Minimal Financial Services Ontology', type: 'Object', cardinality: '0..*', source: 'Customer', destination: 'Financial Account', addedIn: '1.0', status: 'Published', updated: '2026-09-15' },
+      { id: 2, code: 'hasTransaction', bkm: 'Minimal Financial Services Ontology', type: 'Object', cardinality: '0..*', source: 'Financial Account', destination: 'Transaction', addedIn: '1.0', status: 'Published', updated: '2026-09-20' },
+      { id: 3, code: 'accountNumber', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Financial Account', destination: 'string', addedIn: '1.0', status: 'Published', updated: '2026-09-18' },
+      { id: 4, code: 'balance', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Financial Account', destination: 'decimal', addedIn: '1.0', status: 'Published', updated: '2026-09-18' },
+      { id: 5, code: 'amount', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Transaction', destination: 'decimal', addedIn: '1.0', status: 'Published', updated: '2026-09-20' },
+      { id: 6, code: 'currency', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Transaction', destination: 'string', addedIn: '1.0', status: 'Published', updated: '2026-09-20' },
+      { id: 7, code: 'timestamp', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Transaction', destination: 'dateTime', addedIn: '1.1', status: 'In review', updated: '2026-12-03' },
     ];
     const propertyColumns = [
       { field: 'code', header: 'Property Code', width: 160 },
@@ -933,6 +962,63 @@
       const verb = btn.dataset.modelAction === 'edit' ? 'Edit' : 'View';
       document.getElementById('propertyAction').textContent = verb + '  ' + row.code + '  (' + row.source + ' → ' + row.destination + ', ' + row.cardinality + ')';
     }, true);
+
+    // ---------- Counts shown on the Models and Classes tabs ----------
+    // Worked out from the rows above, so they stay right when classes or properties are added.
+    const countOf = (rows, test) => rows.filter(test).length;
+    modelRows.forEach((m) => {
+      const inModel = (r) => r.bkm === m.title && cmpVersion(r.addedIn, m.version) <= 0;
+      m.classes = countOf(classRows, inModel);
+      m.dataProperties = countOf(propertyRows, (p) => inModel(p) && p.type === 'Data');
+      m.objectProperties = countOf(propertyRows, (p) => inModel(p) && p.type === 'Object');
+    });
+    classRows.forEach((c) => {
+      const own = (p) => p.bkm === c.bkm && p.source === c.name; // inherited properties are not counted
+      c.dataProperties = countOf(propertyRows, (p) => own(p) && p.type === 'Data');
+      c.objectProperties = countOf(propertyRows, (p) => own(p) && p.type === 'Object');
+    });
+
+    // ---------- Column chooser for the Models, Classes and Properties tabs ----------
+    function attachColumnPicker(key, getGrid, defs) {
+      const btn = document.getElementById(key + 'PickerBtn'), menu = document.getElementById(key + 'Picker');
+      function build() {
+        const grid = getGrid();
+        menu.innerHTML = '';
+        if (!grid) return;
+        grid.getState().columns.forEach((c) => { // current order and visibility
+          const def = defs.find((d) => (d.id || d.field) === c.id);
+          const lab = document.createElement('label');
+          const cb = document.createElement('input');
+          cb.type = 'checkbox'; cb.checked = !c.hidden;
+          cb.addEventListener('change', () => {
+            const shown = grid.getState().columns.filter((x) => !x.hidden).length;
+            if (!cb.checked && shown <= 1) { cb.checked = true; return; } // keep at least one column
+            grid.setColumnVisible(c.id, cb.checked);
+          });
+          lab.append(cb, document.createTextNode(def ? def.header : c.id));
+          menu.appendChild(lab);
+        });
+        const row = document.createElement('div');
+        row.className = 'row';
+        const all = document.createElement('button'); all.type = 'button'; all.textContent = 'Show all';
+        all.addEventListener('click', () => { grid.getState().columns.forEach((c) => grid.setColumnVisible(c.id, true)); build(); });
+        const done = document.createElement('button'); done.type = 'button'; done.textContent = 'Done';
+        done.addEventListener('click', () => toggle(false));
+        row.append(all, done);
+        menu.appendChild(row);
+      }
+      function toggle(open) {
+        if (open) build();
+        menu.hidden = !open;
+        btn.setAttribute('aria-expanded', String(open));
+      }
+      btn.addEventListener('click', () => toggle(menu.hidden));
+      document.addEventListener('mousedown', (e) => { if (!menu.hidden && !btn.parentNode.contains(e.target)) toggle(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) toggle(false); });
+    }
+    attachColumnPicker('model', () => models, modelColumns);
+    attachColumnPicker('class', () => classes, classColumns);
+    attachColumnPicker('property', () => properties, propertyColumns);
 
     // ---------- Advanced filter example ----------
     const accountRows = [
