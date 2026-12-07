@@ -309,7 +309,7 @@
           <div class="picker-menu" id="propertyPicker" hidden></div>
         </div>
         <button id="propertyGrouping" type="button" aria-pressed="false">Grouping: Off</button>
-        <span class="hint" id="propertyAction">Property code, BKM, property type, source and destination class, cardinality, model status, last updated date, and view and edit actions.</span>
+        <span class="hint" id="propertyAction">Property code, BKM, property type, source and destination class, data type, cardinality, model status, last updated date, and view and edit actions.</span>
       </div>
       <div class="simple-host" id="propertiesGrid"></div>
       <div class="info">
@@ -319,7 +319,8 @@
             <li><b>Property Code:</b> the local name, such as <b>ownsAccount</b></li>
             <li><b>BKM:</b> the ontology name, <b>Minimal Financial Services Ontology</b>, on every property. <b>All</b> opens a checkbox list, the same filter as Property Type and Model Status</li>
             <li><b>Property Type:</b> Object or Data</li>
-            <li><b>Source Class</b> and <b>Destination Class:</b> the two classes an object property connects. A data property's destination is the XSD type name: string, decimal, or dateTime</li>
+            <li><b>Source Class</b> and <b>Destination Class:</b> the two classes an object property connects. A data property has no destination class</li>
+            <li><b>Data Type:</b> the XSD type name of a data property: string, decimal, or dateTime. Blank for an object property</li>
             <li><b>Grouping:</b> starts off, with no group bar and a flat list. Turning it on shows the bar and groups by <b>Source Class</b></li>
             <li><b>☰ Columns:</b> tick or untick a column to show or hide it</li>
             <li><b>Cardinality:</b> how many destination values a source can have, such as <b>0..*</b> or <b>1</b></li>
@@ -335,6 +336,7 @@
   { field: 'type',        header: 'Property Type', width: 150, filter: 'set' },
   { field: 'source',      header: 'Source Class', width: 160, filter: 'set' },
   { field: 'destination', header: 'Destination Class', width: 170, filter: 'set' },
+  { field: 'dataType',    header: 'Data Type', width: 130, filter: 'set' },
   { field: 'cardinality', header: 'Cardinality', width: 120, filter: 'set' },
   { field: 'status',      header: 'Model Status', width: 150, filter: 'set' },
   { field: 'updated',     header: 'Last Updated Date', type: 'date', width: 180, sort: 'desc' },
@@ -911,13 +913,13 @@
 
     // ---------- Properties example ----------
     const propertyRows = [
-      { id: 1, code: 'ownsAccount', bkm: 'Minimal Financial Services Ontology', type: 'Object', cardinality: '0..*', source: 'Customer', destination: 'Financial Account', addedIn: '1.0', status: 'Published', updated: '2026-09-15' },
-      { id: 2, code: 'hasTransaction', bkm: 'Minimal Financial Services Ontology', type: 'Object', cardinality: '0..*', source: 'Financial Account', destination: 'Transaction', addedIn: '1.0', status: 'Published', updated: '2026-09-20' },
-      { id: 3, code: 'accountNumber', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Financial Account', destination: 'string', addedIn: '1.0', status: 'Published', updated: '2026-09-18' },
-      { id: 4, code: 'balance', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Financial Account', destination: 'decimal', addedIn: '1.0', status: 'Published', updated: '2026-09-18' },
-      { id: 5, code: 'amount', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Transaction', destination: 'decimal', addedIn: '1.0', status: 'Published', updated: '2026-09-20' },
-      { id: 6, code: 'currency', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Transaction', destination: 'string', addedIn: '1.0', status: 'Published', updated: '2026-09-20' },
-      { id: 7, code: 'timestamp', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Transaction', destination: 'dateTime', addedIn: '1.1', status: 'In review', updated: '2026-12-03' },
+      { id: 1, code: 'ownsAccount', bkm: 'Minimal Financial Services Ontology', type: 'Object', cardinality: '0..*', source: 'Customer', destination: 'Financial Account', dataType: '', addedIn: '1.0', status: 'Published', updated: '2026-09-15' },
+      { id: 2, code: 'hasTransaction', bkm: 'Minimal Financial Services Ontology', type: 'Object', cardinality: '0..*', source: 'Financial Account', destination: 'Transaction', dataType: '', addedIn: '1.0', status: 'Published', updated: '2026-09-20' },
+      { id: 3, code: 'accountNumber', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Financial Account', destination: '', dataType: 'string', addedIn: '1.0', status: 'Published', updated: '2026-09-18' },
+      { id: 4, code: 'balance', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Financial Account', destination: '', dataType: 'decimal', addedIn: '1.0', status: 'Published', updated: '2026-09-18' },
+      { id: 5, code: 'amount', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Transaction', destination: '', dataType: 'decimal', addedIn: '1.0', status: 'Published', updated: '2026-09-20' },
+      { id: 6, code: 'currency', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Transaction', destination: '', dataType: 'string', addedIn: '1.0', status: 'Published', updated: '2026-09-20' },
+      { id: 7, code: 'timestamp', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Transaction', destination: '', dataType: 'dateTime', addedIn: '1.1', status: 'In review', updated: '2026-12-03' },
     ];
     const propertyColumns = [
       { field: 'code', header: 'Property Code', width: 160 },
@@ -925,6 +927,7 @@
       { field: 'type', header: 'Property Type', width: 150, filter: 'set' },
       { field: 'source', header: 'Source Class', width: 160, filter: 'set' },
       { field: 'destination', header: 'Destination Class', width: 180, filter: 'set' },
+      { field: 'dataType', header: 'Data Type', width: 130, filter: 'set' },
       { field: 'cardinality', header: 'Cardinality', width: 130, filter: 'set' },
       { field: 'status', header: 'Model Status', width: 150, filter: 'set',
         render: (p) => (p.value ? '<span class="badge ' + MODEL_STATUS_CLASS[p.value] + '">' + escapeHtml(p.value) + '</span>' : '') },
@@ -960,7 +963,7 @@
       const row = properties.getRows().find((r) => String(r.id) === btn.dataset.id);
       if (!row) return;
       const verb = btn.dataset.modelAction === 'edit' ? 'Edit' : 'View';
-      document.getElementById('propertyAction').textContent = verb + '  ' + row.code + '  (' + row.source + ' → ' + row.destination + ', ' + row.cardinality + ')';
+      document.getElementById('propertyAction').textContent = verb + '  ' + row.code + '  (' + row.source + ' → ' + (row.destination || row.dataType) + ', ' + row.cardinality + ')';
     }, true);
 
     // ---------- Counts shown on the Models and Classes tabs ----------
