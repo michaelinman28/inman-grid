@@ -254,7 +254,10 @@
           <div id="modelPicker" hidden class="absolute left-0 top-full z-50 mt-1 min-w-[220px] rounded-lg border border-line bg-card p-1.5 shadow-lg"></div>
         </div>
         <span id="modelCardSearchWrap" hidden>
-          <input id="modelCardSearch" type="search" placeholder="Search model cards…" aria-label="Search model cards" class="h-8 w-56 rounded-md border border-line bg-card px-2.5 font-sans text-sm text-ink outline-none placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/30">
+          <span class="relative inline-block align-middle">
+            <input id="modelCardSearch" type="search" placeholder="Search model cards…" aria-label="Search model cards" class="h-8 w-56 rounded-md border border-line bg-card pl-2.5 pr-8 font-sans text-sm text-ink outline-none placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/30 [&::-webkit-search-cancel-button]:appearance-none">
+            <button id="modelCardSearchClear" type="button" hidden title="Clear search" aria-label="Clear search" class="absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2 cursor-pointer rounded-full border-0 bg-transparent p-0 text-base leading-none text-muted hover:bg-page hover:text-ink">×</button>
+          </span>
           <span id="modelCardCount" class="ml-1 text-[13px] text-muted" aria-live="polite"></span>
         </span>
         <span class="text-[13px] text-muted" id="modelAction">Prefix, title, version, class and property counts, author, last updated date, model status, and an actions column.</span>
@@ -270,7 +273,7 @@
             <li><b>Prefix, Title, Author:</b> text columns. Author and model status use a checkbox filter (<b>All</b>)</li>
             <li>Two versions of <b>Minimal Financial Services Ontology</b>: <b>1.0</b> Published and <b>1.1</b> In review</li>
             <li><b>Version:</b> sorts as a version (1.10 comes after 1.9), including a <kbd class="rounded border border-line bg-page px-1 font-mono text-xs text-ink">-beta</kbd> suffix</li>
-            <li><b>Table / Cards:</b> switch between the grid and one card per model. In card view a search box filters the cards by any word on them</li>
+            <li><b>Table / Cards:</b> switch between the grid and one card per model. In card view a search box filters the cards by any word on them, and its × clears the search</li>
             <li><b>Classes, Data Properties, Object Properties:</b> how many of each that version of the model contains, counted from the rows on the Classes and Properties tabs</li>
             <li><b>☰ Columns:</b> tick or untick a column to show or hide it, in the table and on the cards</li>
             <li><b>Last Updated Date:</b> a date column, newest first</li>
@@ -310,7 +313,10 @@
         </div>
         <span data-table-only><button id="classGrouping" type="button" aria-pressed="false" class="h-8 cursor-pointer rounded-md border border-line bg-card px-2.5 font-sans text-sm text-ink hover:border-accent hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white">Grouping: Off</button></span>
         <span id="classCardSearchWrap" hidden>
-          <input id="classCardSearch" type="search" placeholder="Search class cards…" aria-label="Search class cards" class="h-8 w-56 rounded-md border border-line bg-card px-2.5 font-sans text-sm text-ink outline-none placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/30">
+          <span class="relative inline-block align-middle">
+            <input id="classCardSearch" type="search" placeholder="Search class cards…" aria-label="Search class cards" class="h-8 w-56 rounded-md border border-line bg-card pl-2.5 pr-8 font-sans text-sm text-ink outline-none placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/30 [&::-webkit-search-cancel-button]:appearance-none">
+            <button id="classCardSearchClear" type="button" hidden title="Clear search" aria-label="Clear search" class="absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2 cursor-pointer rounded-full border-0 bg-transparent p-0 text-base leading-none text-muted hover:bg-page hover:text-ink">×</button>
+          </span>
           <span id="classCardCount" class="ml-1 text-[13px] text-muted" aria-live="polite"></span>
         </span>
         <span class="text-[13px] text-muted" id="classAction">Class name, parent class, BKM, data and object property counts, model status, updated by, last updated date, and view and edit actions.</span>
@@ -326,7 +332,7 @@
             <li><b>Class Name</b> and <b>Parent Class:</b> a class and the class it inherits from. A blank parent is a root class</li>
             <li><b>Grouping:</b> starts off, with no group bar and a flat list. Turning it on shows the bar and groups by <b>Parent Class</b></li>
             <li><b>BKM:</b> the ontology name, <b>Minimal Financial Services Ontology</b>, on every class. <b>All</b> opens a checkbox list, the same filter as Parent Class and Model Status</li>
-            <li><b>Table / Cards:</b> switch between the grid and one card per class. In card view a search box filters the cards by any word on them</li>
+            <li><b>Table / Cards:</b> switch between the grid and one card per class. In card view a search box filters the cards by any word on them, and its × clears the search</li>
             <li><b>Data Properties</b> and <b>Object Properties:</b> how many properties of each type have this class as their source class, counted from the Properties tab. Inherited properties are not counted</li>
             <li><b>☰ Columns:</b> tick or untick a column to show or hide it, in the table and on the cards</li>
             <li><b>Model Status:</b> Draft, In review, Published, or Retired</li>
@@ -364,7 +370,10 @@
         </div>
         <span data-table-only><button id="propertyGrouping" type="button" aria-pressed="false" class="h-8 cursor-pointer rounded-md border border-line bg-card px-2.5 font-sans text-sm text-ink hover:border-accent hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white">Grouping: Off</button></span>
         <span id="propertyCardSearchWrap" hidden>
-          <input id="propertyCardSearch" type="search" placeholder="Search property cards…" aria-label="Search property cards" class="h-8 w-56 rounded-md border border-line bg-card px-2.5 font-sans text-sm text-ink outline-none placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/30">
+          <span class="relative inline-block align-middle">
+            <input id="propertyCardSearch" type="search" placeholder="Search property cards…" aria-label="Search property cards" class="h-8 w-56 rounded-md border border-line bg-card pl-2.5 pr-8 font-sans text-sm text-ink outline-none placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/30 [&::-webkit-search-cancel-button]:appearance-none">
+            <button id="propertyCardSearchClear" type="button" hidden title="Clear search" aria-label="Clear search" class="absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2 cursor-pointer rounded-full border-0 bg-transparent p-0 text-base leading-none text-muted hover:bg-page hover:text-ink">×</button>
+          </span>
           <span id="propertyCardCount" class="ml-1 text-[13px] text-muted" aria-live="polite"></span>
         </span>
         <span class="text-[13px] text-muted" id="propertyAction">Property code, BKM, property type, source and destination class, data type, cardinality, model status, last updated date, and view and edit actions.</span>
@@ -379,7 +388,7 @@
           <ul class="m-0 pl-[18px] text-[13px] text-muted">
             <li><b>Property Code:</b> the local name, such as <b>ownsAccount</b></li>
             <li><b>BKM:</b> the ontology name, <b>Minimal Financial Services Ontology</b>, on every property. <b>All</b> opens a checkbox list, the same filter as Property Type and Model Status</li>
-            <li><b>Table / Cards:</b> switch between the grid and one card per property. In card view a search box filters the cards by any word on them</li>
+            <li><b>Table / Cards:</b> switch between the grid and one card per property. In card view a search box filters the cards by any word on them, and its × clears the search</li>
             <li><b>Property Type:</b> Object or Data</li>
             <li><b>Source Class</b> and <b>Destination Class:</b> the two classes an object property connects. A data property has no destination class</li>
             <li><b>Data Type:</b> the XSD type name of a data property: string, decimal, or dateTime. Blank for an object property</li>
@@ -1135,6 +1144,7 @@
         list.innerHTML = rows.length ? rows.map((row) => cardHtml(row, defs)).join('')
           : '<p class="col-span-full m-0 rounded-lg border border-dashed border-line px-4 py-8 text-center text-muted">No ' + cfg.noun + ' cards match “' + escapeHtml(search.value.trim()) + '”.</p>';
         count.textContent = rows.length + ' of ' + cfg.rows.length;
+        document.getElementById(key + 'CardSearchClear').hidden = !search.value; // the × shows only when there is text
       }
       function setView(next) {
         view = next;
@@ -1148,6 +1158,8 @@
       }
       switchEl.addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
       search.addEventListener('input', render);
+      const clear = document.getElementById(key + 'CardSearchClear');
+      clear.addEventListener('click', () => { search.value = ''; render(); search.focus(); });
       // The action buttons are handled on mousedown (see the panel listeners above). A click with
       // detail 0 comes from the keyboard, so pass it on as a mousedown to make Enter and Space work.
       list.addEventListener('click', (e) => {
