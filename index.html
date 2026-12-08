@@ -5,6 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Inman Grid Demo</title>
   <link rel="stylesheet" href="inman-grid.css?v=1.8.0">
+  <!-- Tailwind styles the Models, Classes and Properties tabs. The grid itself only needs inman-grid.css.
+       Tailwind's base reset (preflight) is left out so it cannot change the grid or the other tabs. -->
+  <script>
+    // Tailwind's settings. Added from script because a browser that sees @import inside a <style> tag in
+    // the page source tries to download the files itself, which logs two "not found" errors.
+    (function () {
+      var css = document.createElement('style');
+      css.type = 'text/tailwindcss';
+      css.textContent = [
+        '@layer theme, base, components, utilities;',
+        '@import "tailwindcss/theme.css" layer(theme);',
+        '@import "tailwindcss/utilities.css" layer(utilities);',
+        '@theme inline {',
+        '  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;',
+        '  --color-page: var(--page-bg);',
+        '  --color-ink: var(--page-fg);',
+        '  --color-muted: var(--page-muted);',
+        '  --color-card: var(--card-bg);',
+        '  --color-line: var(--card-border);',
+        '  --color-accent: var(--accent);',
+        '}',
+      ].join('\n');
+      document.head.appendChild(css);
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <style>
     :root {
       --page-bg: #eef1f5; --page-fg: #1f2430; --page-muted: #5b6474; --card-bg: #ffffff; --card-border: #d9dee5; --accent: #2563eb;
@@ -218,31 +244,43 @@
     </section>
 
     <section class="panel" id="panel-models">
-      <div class="controls">
-        <div class="picker">
-          <button id="modelPickerBtn" type="button" aria-haspopup="true" aria-expanded="false">☰ Columns ▾</button>
-          <div class="picker-menu" id="modelPicker" hidden></div>
+      <div class="mb-2.5 flex flex-wrap items-center gap-2">
+        <div class="inline-flex overflow-hidden rounded-md border border-line" role="group" aria-label="View" id="modelView">
+          <button type="button" data-view="table" aria-pressed="true" class="h-8 cursor-pointer border-0 bg-card px-3 font-sans text-sm font-medium text-ink hover:text-accent aria-pressed:bg-accent aria-pressed:text-white">Table</button>
+          <button type="button" data-view="cards" aria-pressed="false" class="h-8 cursor-pointer border-0 bg-card px-3 font-sans text-sm font-medium text-ink hover:text-accent aria-pressed:bg-accent aria-pressed:text-white border-l border-line">Cards</button>
         </div>
-        <span class="hint" id="modelAction">Prefix, title, version, class and property counts, author, last updated date, model status, and an actions column.</span>
+        <div class="relative">
+          <button id="modelPickerBtn" type="button" aria-haspopup="true" aria-expanded="false" class="h-8 cursor-pointer rounded-md border border-line bg-card px-2.5 font-sans text-sm text-ink hover:border-accent hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white">☰ Columns ▾</button>
+          <div id="modelPicker" hidden class="absolute left-0 top-full z-50 mt-1 min-w-[220px] rounded-lg border border-line bg-card p-1.5 shadow-lg"></div>
+        </div>
+        <span id="modelCardSearchWrap" hidden>
+          <input id="modelCardSearch" type="search" placeholder="Search model cards…" aria-label="Search model cards" class="h-8 w-56 rounded-md border border-line bg-card px-2.5 font-sans text-sm text-ink outline-none placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/30">
+          <span id="modelCardCount" class="ml-1 text-[13px] text-muted" aria-live="polite"></span>
+        </span>
+        <span class="text-[13px] text-muted" id="modelAction">Prefix, title, version, class and property counts, author, last updated date, model status, and an actions column.</span>
       </div>
       <div class="simple-host" id="modelsGrid"></div>
-      <div class="info">
-        <div class="card">
-          <h3>What this example shows</h3>
-          <ul>
+      <div id="modelCardsWrap" hidden>
+        <div id="modelCards" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"></div>
+      </div>
+      <div class="mt-3.5 grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(260px,1fr))]">
+        <div class="rounded-lg border border-line bg-card px-3.5 py-3">
+          <h3 class="m-0 mb-1.5 text-sm font-semibold text-ink">What this example shows</h3>
+          <ul class="m-0 pl-[18px] text-[13px] text-muted">
             <li><b>Prefix, Title, Author:</b> text columns. Author and model status use a checkbox filter (<b>All</b>)</li>
             <li>Two versions of <b>Minimal Financial Services Ontology</b>: <b>1.0</b> Published and <b>1.1</b> In review</li>
-            <li><b>Version:</b> sorts as a version (1.10 comes after 1.9), including a <kbd>-beta</kbd> suffix</li>
+            <li><b>Version:</b> sorts as a version (1.10 comes after 1.9), including a <kbd class="rounded border border-line bg-page px-1 font-mono text-xs text-ink">-beta</kbd> suffix</li>
+            <li><b>Table / Cards:</b> switch between the grid and one card per model. In card view a search box filters the cards by any word on them</li>
             <li><b>Classes, Data Properties, Object Properties:</b> how many of each that version of the model contains, counted from the rows on the Classes and Properties tabs</li>
-            <li><b>☰ Columns:</b> tick or untick a column to show or hide it</li>
+            <li><b>☰ Columns:</b> tick or untick a column to show or hide it, in the table and on the cards</li>
             <li><b>Last Updated Date:</b> a date column, newest first</li>
             <li><b>Model Status:</b> Draft, In review, Published, or Retired, shown as a badge</li>
             <li><b>Actions:</b> an eye to view, a pencil to edit, and a download icon. The line above the grid names the row you clicked. Download saves that row as a JSON file</li>
           </ul>
         </div>
-        <div class="card" style="grid-column: span 2; min-width: 0">
-          <h3>The columns</h3>
-<pre class="code">columns: [
+        <div class="col-span-2 min-w-0 rounded-lg border border-line bg-card px-3.5 py-3">
+          <h3 class="m-0 mb-1.5 text-sm font-semibold text-ink">The columns</h3>
+<pre class="m-0 overflow-auto rounded-lg border border-line bg-card px-3.5 py-3 font-mono text-xs leading-[1.55] text-ink">columns: [
   { field: 'prefix',  header: 'Prefix', width: 110, filter: 'set' },
   { field: 'title',   header: 'Title', flex: 1, minWidth: 180 },
   { field: 'version', header: 'Version', width: 120, comparator: cmpVersion },
@@ -261,32 +299,44 @@
     </section>
 
     <section class="panel" id="panel-classes">
-      <div class="controls">
-        <div class="picker">
-          <button id="classPickerBtn" type="button" aria-haspopup="true" aria-expanded="false">☰ Columns ▾</button>
-          <div class="picker-menu" id="classPicker" hidden></div>
+      <div class="mb-2.5 flex flex-wrap items-center gap-2">
+        <div class="inline-flex overflow-hidden rounded-md border border-line" role="group" aria-label="View" id="classView">
+          <button type="button" data-view="table" aria-pressed="true" class="h-8 cursor-pointer border-0 bg-card px-3 font-sans text-sm font-medium text-ink hover:text-accent aria-pressed:bg-accent aria-pressed:text-white">Table</button>
+          <button type="button" data-view="cards" aria-pressed="false" class="h-8 cursor-pointer border-0 bg-card px-3 font-sans text-sm font-medium text-ink hover:text-accent aria-pressed:bg-accent aria-pressed:text-white border-l border-line">Cards</button>
         </div>
-        <button id="classGrouping" type="button" aria-pressed="false">Grouping: Off</button>
-        <span class="hint" id="classAction">Class name, parent class, BKM, data and object property counts, model status, updated by, last updated date, and view and edit actions.</span>
+        <div class="relative">
+          <button id="classPickerBtn" type="button" aria-haspopup="true" aria-expanded="false" class="h-8 cursor-pointer rounded-md border border-line bg-card px-2.5 font-sans text-sm text-ink hover:border-accent hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white">☰ Columns ▾</button>
+          <div id="classPicker" hidden class="absolute left-0 top-full z-50 mt-1 min-w-[220px] rounded-lg border border-line bg-card p-1.5 shadow-lg"></div>
+        </div>
+        <span data-table-only><button id="classGrouping" type="button" aria-pressed="false" class="h-8 cursor-pointer rounded-md border border-line bg-card px-2.5 font-sans text-sm text-ink hover:border-accent hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white">Grouping: Off</button></span>
+        <span id="classCardSearchWrap" hidden>
+          <input id="classCardSearch" type="search" placeholder="Search class cards…" aria-label="Search class cards" class="h-8 w-56 rounded-md border border-line bg-card px-2.5 font-sans text-sm text-ink outline-none placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/30">
+          <span id="classCardCount" class="ml-1 text-[13px] text-muted" aria-live="polite"></span>
+        </span>
+        <span class="text-[13px] text-muted" id="classAction">Class name, parent class, BKM, data and object property counts, model status, updated by, last updated date, and view and edit actions.</span>
       </div>
       <div class="simple-host" id="classesGrid"></div>
-      <div class="info">
-        <div class="card">
-          <h3>What this example shows</h3>
-          <ul>
+      <div id="classCardsWrap" hidden>
+        <div id="classCards" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"></div>
+      </div>
+      <div class="mt-3.5 grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(260px,1fr))]">
+        <div class="rounded-lg border border-line bg-card px-3.5 py-3">
+          <h3 class="m-0 mb-1.5 text-sm font-semibold text-ink">What this example shows</h3>
+          <ul class="m-0 pl-[18px] text-[13px] text-muted">
             <li><b>Class Name</b> and <b>Parent Class:</b> a class and the class it inherits from. A blank parent is a root class</li>
             <li><b>Grouping:</b> starts off, with no group bar and a flat list. Turning it on shows the bar and groups by <b>Parent Class</b></li>
             <li><b>BKM:</b> the ontology name, <b>Minimal Financial Services Ontology</b>, on every class. <b>All</b> opens a checkbox list, the same filter as Parent Class and Model Status</li>
+            <li><b>Table / Cards:</b> switch between the grid and one card per class. In card view a search box filters the cards by any word on them</li>
             <li><b>Data Properties</b> and <b>Object Properties:</b> how many properties of each type have this class as their source class, counted from the Properties tab. Inherited properties are not counted</li>
-            <li><b>☰ Columns:</b> tick or untick a column to show or hide it</li>
+            <li><b>☰ Columns:</b> tick or untick a column to show or hide it, in the table and on the cards</li>
             <li><b>Model Status:</b> Draft, In review, Published, or Retired</li>
             <li><b>Updated By</b> and <b>Last Updated Date:</b> who last changed the class, newest first</li>
             <li><b>Actions:</b> an eye to view and a pencil to edit. The line above the grid names the class you clicked</li>
           </ul>
         </div>
-        <div class="card" style="grid-column: span 2; min-width: 0">
-          <h3>The columns</h3>
-<pre class="code">columns: [
+        <div class="col-span-2 min-w-0 rounded-lg border border-line bg-card px-3.5 py-3">
+          <h3 class="m-0 mb-1.5 text-sm font-semibold text-ink">The columns</h3>
+<pre class="m-0 overflow-auto rounded-lg border border-line bg-card px-3.5 py-3 font-mono text-xs leading-[1.55] text-ink">columns: [
   { field: 'name',    header: 'Class Name', flex: 1, minWidth: 180 },
   { field: 'parent',  header: 'Parent Class', width: 170, filter: 'set' },
   { field: 'bkm',     header: 'BKM', width: 200, filter: 'set' },
@@ -303,34 +353,46 @@
     </section>
 
     <section class="panel" id="panel-properties">
-      <div class="controls">
-        <div class="picker">
-          <button id="propertyPickerBtn" type="button" aria-haspopup="true" aria-expanded="false">☰ Columns ▾</button>
-          <div class="picker-menu" id="propertyPicker" hidden></div>
+      <div class="mb-2.5 flex flex-wrap items-center gap-2">
+        <div class="inline-flex overflow-hidden rounded-md border border-line" role="group" aria-label="View" id="propertyView">
+          <button type="button" data-view="table" aria-pressed="true" class="h-8 cursor-pointer border-0 bg-card px-3 font-sans text-sm font-medium text-ink hover:text-accent aria-pressed:bg-accent aria-pressed:text-white">Table</button>
+          <button type="button" data-view="cards" aria-pressed="false" class="h-8 cursor-pointer border-0 bg-card px-3 font-sans text-sm font-medium text-ink hover:text-accent aria-pressed:bg-accent aria-pressed:text-white border-l border-line">Cards</button>
         </div>
-        <button id="propertyGrouping" type="button" aria-pressed="false">Grouping: Off</button>
-        <span class="hint" id="propertyAction">Property code, BKM, property type, source and destination class, data type, cardinality, model status, last updated date, and view and edit actions.</span>
+        <div class="relative">
+          <button id="propertyPickerBtn" type="button" aria-haspopup="true" aria-expanded="false" class="h-8 cursor-pointer rounded-md border border-line bg-card px-2.5 font-sans text-sm text-ink hover:border-accent hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white">☰ Columns ▾</button>
+          <div id="propertyPicker" hidden class="absolute left-0 top-full z-50 mt-1 min-w-[220px] rounded-lg border border-line bg-card p-1.5 shadow-lg"></div>
+        </div>
+        <span data-table-only><button id="propertyGrouping" type="button" aria-pressed="false" class="h-8 cursor-pointer rounded-md border border-line bg-card px-2.5 font-sans text-sm text-ink hover:border-accent hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white">Grouping: Off</button></span>
+        <span id="propertyCardSearchWrap" hidden>
+          <input id="propertyCardSearch" type="search" placeholder="Search property cards…" aria-label="Search property cards" class="h-8 w-56 rounded-md border border-line bg-card px-2.5 font-sans text-sm text-ink outline-none placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/30">
+          <span id="propertyCardCount" class="ml-1 text-[13px] text-muted" aria-live="polite"></span>
+        </span>
+        <span class="text-[13px] text-muted" id="propertyAction">Property code, BKM, property type, source and destination class, data type, cardinality, model status, last updated date, and view and edit actions.</span>
       </div>
       <div class="simple-host" id="propertiesGrid"></div>
-      <div class="info">
-        <div class="card">
-          <h3>What this example shows</h3>
-          <ul>
+      <div id="propertyCardsWrap" hidden>
+        <div id="propertyCards" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"></div>
+      </div>
+      <div class="mt-3.5 grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(260px,1fr))]">
+        <div class="rounded-lg border border-line bg-card px-3.5 py-3">
+          <h3 class="m-0 mb-1.5 text-sm font-semibold text-ink">What this example shows</h3>
+          <ul class="m-0 pl-[18px] text-[13px] text-muted">
             <li><b>Property Code:</b> the local name, such as <b>ownsAccount</b></li>
             <li><b>BKM:</b> the ontology name, <b>Minimal Financial Services Ontology</b>, on every property. <b>All</b> opens a checkbox list, the same filter as Property Type and Model Status</li>
+            <li><b>Table / Cards:</b> switch between the grid and one card per property. In card view a search box filters the cards by any word on them</li>
             <li><b>Property Type:</b> Object or Data</li>
             <li><b>Source Class</b> and <b>Destination Class:</b> the two classes an object property connects. A data property has no destination class</li>
             <li><b>Data Type:</b> the XSD type name of a data property: string, decimal, or dateTime. Blank for an object property</li>
             <li><b>Grouping:</b> starts off, with no group bar and a flat list. Turning it on shows the bar and groups by <b>Source Class</b></li>
-            <li><b>☰ Columns:</b> tick or untick a column to show or hide it</li>
+            <li><b>☰ Columns:</b> tick or untick a column to show or hide it, in the table and on the cards</li>
             <li><b>Cardinality:</b> how many destination values a source can have, such as <b>0..*</b> or <b>1</b></li>
             <li><b>Model Status</b> and <b>Last Updated Date:</b> Draft, In review, Published, or Retired, newest first</li>
             <li><b>Action:</b> an eye to view and a pencil to edit. The line above the grid names the property you clicked</li>
           </ul>
         </div>
-        <div class="card" style="grid-column: span 2; min-width: 0">
-          <h3>The columns</h3>
-<pre class="code">columns: [
+        <div class="col-span-2 min-w-0 rounded-lg border border-line bg-card px-3.5 py-3">
+          <h3 class="m-0 mb-1.5 text-sm font-semibold text-ink">The columns</h3>
+<pre class="m-0 overflow-auto rounded-lg border border-line bg-card px-3.5 py-3 font-mono text-xs leading-[1.55] text-ink">columns: [
   { field: 'code',        header: 'Property Code', width: 160 },
   { field: 'bkm',         header: 'BKM', width: 200, filter: 'set' },
   { field: 'type',        header: 'Property Type', width: 150, filter: 'set' },
@@ -981,31 +1043,40 @@
       c.objectProperties = countOf(propertyRows, (p) => own(p) && p.type === 'Object');
     });
 
-    // ---------- Column chooser for the Models, Classes and Properties tabs ----------
-    function attachColumnPicker(key, getGrid, defs) {
+    // ---------- Column chooser and Table / Cards switch for the Models, Classes and Properties tabs ----------
+    // These three tabs are styled with Tailwind classes. Colours come from the page's CSS variables
+    // (bg-card, text-ink, border-line, text-muted, text-accent), so the Theme button still works.
+    const TW_BTN = 'h-8 cursor-pointer rounded-md border border-line bg-card px-2.5 font-sans text-sm text-ink hover:border-accent hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white';
+    const TW_ICON_BTN = 'inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-line bg-card p-0 text-ink hover:border-accent hover:text-accent';
+    const TW_STATUS = { Draft: 'bg-slate-200 text-slate-700', 'In review': 'bg-yellow-100 text-yellow-800', Published: 'bg-green-100 text-green-800', Retired: 'bg-red-100 text-red-800' };
+    const colKey = (d) => d.id || d.field;
+
+    function attachColumnPicker(key, getGrid, defs, onChange) {
       const btn = document.getElementById(key + 'PickerBtn'), menu = document.getElementById(key + 'Picker');
       function build() {
         const grid = getGrid();
         menu.innerHTML = '';
         if (!grid) return;
         grid.getState().columns.forEach((c) => { // current order and visibility
-          const def = defs.find((d) => (d.id || d.field) === c.id);
+          const def = defs.find((d) => colKey(d) === c.id);
           const lab = document.createElement('label');
+          lab.className = 'flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-ink hover:bg-page';
           const cb = document.createElement('input');
           cb.type = 'checkbox'; cb.checked = !c.hidden;
           cb.addEventListener('change', () => {
             const shown = grid.getState().columns.filter((x) => !x.hidden).length;
             if (!cb.checked && shown <= 1) { cb.checked = true; return; } // keep at least one column
             grid.setColumnVisible(c.id, cb.checked);
+            onChange();
           });
           lab.append(cb, document.createTextNode(def ? def.header : c.id));
           menu.appendChild(lab);
         });
         const row = document.createElement('div');
-        row.className = 'row';
-        const all = document.createElement('button'); all.type = 'button'; all.textContent = 'Show all';
-        all.addEventListener('click', () => { grid.getState().columns.forEach((c) => grid.setColumnVisible(c.id, true)); build(); });
-        const done = document.createElement('button'); done.type = 'button'; done.textContent = 'Done';
+        row.className = 'mt-1 flex gap-1.5 border-t border-line px-1 pb-0.5 pt-1.5';
+        const all = document.createElement('button'); all.type = 'button'; all.textContent = 'Show all'; all.className = TW_BTN + ' flex-1';
+        all.addEventListener('click', () => { grid.getState().columns.forEach((c) => grid.setColumnVisible(c.id, true)); build(); onChange(); });
+        const done = document.createElement('button'); done.type = 'button'; done.textContent = 'Done'; done.className = TW_BTN + ' flex-1';
         done.addEventListener('click', () => toggle(false));
         row.append(all, done);
         menu.appendChild(row);
@@ -1019,9 +1090,82 @@
       document.addEventListener('mousedown', (e) => { if (!menu.hidden && !btn.parentNode.contains(e.target)) toggle(false); });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) toggle(false); });
     }
-    attachColumnPicker('model', () => models, modelColumns);
-    attachColumnPicker('class', () => classes, classColumns);
-    attachColumnPicker('property', () => properties, propertyColumns);
+
+    // cfg: { host, getGrid, rows, defs, titleField, subtitle(row), statusField, noun, actions: [[action, label, icon]] }
+    function attachCardView(key, cfg) {
+      const host = document.getElementById(cfg.host), wrap = document.getElementById(key + 'CardsWrap'), list = document.getElementById(key + 'Cards');
+      const searchWrap = document.getElementById(key + 'CardSearchWrap'), search = document.getElementById(key + 'CardSearch'), count = document.getElementById(key + 'CardCount');
+      const switchEl = document.getElementById(key + 'View');
+      const tableOnly = host.parentNode.querySelectorAll('[data-table-only]');
+      let view = 'table';
+      // The columns ticked in the column chooser, in the grid's current column order.
+      function shownDefs() {
+        const grid = cfg.getGrid();
+        if (!grid) return cfg.defs;
+        return grid.getState().columns.filter((c) => !c.hidden).map((c) => cfg.defs.find((d) => colKey(d) === c.id)).filter(Boolean);
+      }
+      function cardHtml(row, defs) {
+        const showStatus = defs.some((d) => d.field === cfg.statusField) && row[cfg.statusField];
+        const fields = defs.filter((d) => d.field && d.field !== cfg.titleField && d.field !== cfg.statusField);
+        const showActions = defs.some((d) => !d.field);
+        const sub = cfg.subtitle ? cfg.subtitle(row) : '';
+        return '<article class="flex flex-col rounded-lg border border-line bg-card p-3.5">' +
+          '<header class="flex items-start justify-between gap-2"><div class="min-w-0">' +
+          '<h3 class="m-0 text-[15px] font-semibold leading-snug text-ink">' + escapeHtml(row[cfg.titleField]) + '</h3>' +
+          (sub ? '<p class="m-0 mt-0.5 text-xs text-muted">' + escapeHtml(sub) + '</p>' : '') + '</div>' +
+          (showStatus ? '<span class="shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ' + (TW_STATUS[row[cfg.statusField]] || '') + '">' + escapeHtml(row[cfg.statusField]) + '</span>' : '') +
+          '</header>' +
+          (fields.length ? '<dl class="m-0 mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px]">' + fields.map((d) => {
+            const v = row[d.field];
+            const blank = v == null || v === '';
+            return '<dt class="text-muted">' + escapeHtml(d.header) + '</dt><dd class="m-0 text-right ' + (blank ? 'text-muted' : 'text-ink') + (d.type === 'number' ? ' tabular-nums' : '') + '">' + (blank ? '—' : escapeHtml(v)) + '</dd>';
+          }).join('') + '</dl>' : '') +
+          (showActions ? '<footer class="mt-auto flex justify-end gap-1 pt-3">' + cfg.actions.map((a) =>
+            '<button type="button" class="' + TW_ICON_BTN + '" data-model-action="' + a[0] + '" data-id="' + row.id + '" title="' + a[1] + '" aria-label="' + a[1] + '">' + a[2] + '</button>').join('') + '</footer>' : '') +
+          '</article>';
+      }
+      function render() {
+        if (view !== 'cards') return;
+        const defs = shownDefs();
+        const terms = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+        // A card matches when every word typed appears somewhere on it.
+        const textOf = (row) => [row[cfg.titleField], cfg.subtitle ? cfg.subtitle(row) : ''].concat(defs.filter((d) => d.field).map((d) => row[d.field])).join(' ').toLowerCase();
+        const rows = cfg.rows.slice().sort((a, b) => String(b.updated).localeCompare(String(a.updated)) || a.id - b.id) // newest first, like the table
+          .filter((row) => { const text = textOf(row); return terms.every((t) => text.includes(t)); });
+        list.innerHTML = rows.length ? rows.map((row) => cardHtml(row, defs)).join('')
+          : '<p class="col-span-full m-0 rounded-lg border border-dashed border-line px-4 py-8 text-center text-muted">No ' + cfg.noun + ' cards match “' + escapeHtml(search.value.trim()) + '”.</p>';
+        count.textContent = rows.length + ' of ' + cfg.rows.length;
+      }
+      function setView(next) {
+        view = next;
+        const cards = view === 'cards';
+        host.hidden = cards;
+        wrap.hidden = !cards;
+        searchWrap.hidden = !cards;
+        tableOnly.forEach((el) => { el.hidden = cards; });
+        switchEl.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+        render();
+      }
+      switchEl.addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
+      search.addEventListener('input', render);
+      // The action buttons are handled on mousedown (see the panel listeners above). A click with
+      // detail 0 comes from the keyboard, so pass it on as a mousedown to make Enter and Space work.
+      list.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-model-action]');
+        if (b && e.detail === 0) b.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+      });
+      return render;
+    }
+    const cardActions = [['view', 'View', MODEL_ICON_EYE], ['edit', 'Edit', MODEL_ICON_PENCIL]];
+    const renderModelCards = attachCardView('model', { host: 'modelsGrid', getGrid: () => models, rows: modelRows, defs: modelColumns, noun: 'model',
+      titleField: 'title', statusField: 'status', actions: cardActions.concat([['download', 'Download', MODEL_ICON_DOWNLOAD]]) });
+    const renderClassCards = attachCardView('class', { host: 'classesGrid', getGrid: () => classes, rows: classRows, defs: classColumns, noun: 'class',
+      titleField: 'name', statusField: 'status', actions: cardActions });
+    const renderPropertyCards = attachCardView('property', { host: 'propertiesGrid', getGrid: () => properties, rows: propertyRows, defs: propertyColumns, noun: 'property',
+      titleField: 'code', statusField: 'status', actions: cardActions });
+    attachColumnPicker('model', () => models, modelColumns, renderModelCards);
+    attachColumnPicker('class', () => classes, classColumns, renderClassCards);
+    attachColumnPicker('property', () => properties, propertyColumns, renderPropertyCards);
 
     // ---------- Advanced filter example ----------
     const accountRows = [

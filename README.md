@@ -590,6 +590,10 @@ python3 -m http.server 8000      # any static web server works
 # open http://localhost:8000
 ```
 
+The Models, Classes and Properties tabs of the demo are styled with [Tailwind CSS](https://tailwindcss.com),
+loaded from a CDN by `index.html`, so those tabs need an internet connection to look right. The grid
+itself does not use Tailwind: `inman-grid.js` and `inman-grid.css` still have no dependencies.
+
 The demo has eight tabs:
 
 - **Simple**: a pared-down grid with only movable columns, column filters, sorting, row drag-and-drop and a
