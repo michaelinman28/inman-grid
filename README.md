@@ -1,9 +1,9 @@
-# Lattice Grid
+# Inman Grid
 
 A data grid for the browser, written from scratch in plain JavaScript. There are no dependencies and no build
 step: one `.js` file, one `.css` file.
 
-**Live demo:** https://michaelinman28.github.io/lattice-grid/ (or run it locally, see [Run the demo](#run-the-demo)).
+**Live demo:** https://michaelinman28.github.io/inman-grid/ (or run it locally, see [Run the demo](#run-the-demo)).
 
 **Every feature is optional.** You turn features on or off with options, either for the whole grid or per
 column. The smallest setup is a plain, read-only, sortable table. The largest has grouping, pivoting, charts,
@@ -30,12 +30,12 @@ Excel export and tool panels. See [Choosing your features](#choosing-your-featur
 
 ## Quick start
 
-**1. Add the files.** Copy `lattice-grid.js` and `lattice-grid.css` into your project, or reference them from
+**1. Add the files.** Copy `inman-grid.js` and `inman-grid.css` into your project, or reference them from
 GitHub Pages.
 
 ```html
-<link rel="stylesheet" href="lattice-grid.css">
-<script src="lattice-grid.js"></script>
+<link rel="stylesheet" href="inman-grid.css">
+<script src="inman-grid.js"></script>
 ```
 
 **2. Add a container with a height.** The grid fills its container, so the container must have a height.
@@ -48,7 +48,7 @@ GitHub Pages.
 
 ```html
 <script>
-  const grid = new LatticeGrid('#myGrid', {
+  const grid = new InmanGrid('#myGrid', {
     columns: [
       { field: 'name', header: 'Name' },
       { field: 'city', header: 'City' },
@@ -64,7 +64,7 @@ GitHub Pages.
 ```
 
 The first argument is a CSS selector or a DOM element. The second is the options object. The script defines a
-global `LatticeGrid` class.
+global `InmanGrid` class.
 
 ---
 
@@ -117,13 +117,13 @@ They include `editable`, `filter`, `aggregate`, `sparkline`, `pinned`, `render`,
 ### Just a Quick Filter above the table
 
 ```js
-new LatticeGrid('#grid', { columns, rows, toolbar: { quickFilter: true }, groupPanel: false });
+new InmanGrid('#grid', { columns, rows, toolbar: { quickFilter: true }, groupPanel: false });
 ```
 
 ### A plain, read-only table
 
 ```js
-new LatticeGrid('#grid', {
+new InmanGrid('#grid', {
   columns, rows,
   toolbar: false, groupPanel: false, floatingFilters: false, statusBar: false,
   rangeSelection: false, fillHandle: false, contextMenu: false, columnMenu: false, columnMove: false,
@@ -136,7 +136,7 @@ Columns can still be sorted by clicking the header. Add `sortable: false` to a c
 ### An editable list, like a spreadsheet
 
 ```js
-new LatticeGrid('#grid', {
+new InmanGrid('#grid', {
   rowId: (row) => row.id,
   groupPanel: false,
   columns: [
@@ -155,7 +155,7 @@ new LatticeGrid('#grid', {
 ### A report with grouping and totals
 
 ```js
-new LatticeGrid('#grid', {
+new InmanGrid('#grid', {
   columns: [
     { field: 'region',  header: 'Region',  filter: 'set' },
     { field: 'product', header: 'Product', filter: 'set' },
@@ -410,7 +410,7 @@ Rows get a ▶ that opens a full-width panel. You decide what goes in it:
     const host = document.createElement('div');
     host.style.height = '100%';
     container.appendChild(host);
-    new LatticeGrid(host, { columns: orderColumns, rows: data.orders, toolbar: false, groupPanel: false, theme });
+    new InmanGrid(host, { columns: orderColumns, rows: data.orders, toolbar: false, groupPanel: false, theme });
   },
 }
 ```
@@ -434,7 +434,7 @@ By default a value that doesn't fit its cell is cut off with "…". To wrap it o
 ```js
 { field: 'notes', header: 'Notes', width: 260, wrap: true }               // one column
 { field: 'notes', header: 'Notes', wrap: true, maxLines: 3 }              // wrap, but at most 3 lines then "…"
-new LatticeGrid('#grid', { columns, rows, wrapText: true })               // every plain-text column
+new InmanGrid('#grid', { columns, rows, wrapText: true })               // every plain-text column
 { field: 'code', header: 'Code', wrap: false }                            // opt one column out of wrapText
 ```
 
@@ -549,15 +549,15 @@ Use `theme: 'dark'` or `grid.setTheme('dark')`. Colours are CSS variables, so yo
 without editing the library:
 
 ```css
-.lg-theme-light {
-  --lg-accent: #0f766e;        /* selection, focus, sort arrows */
-  --lg-header-bg: #f0fdfa;
-  --lg-row-alt: #f8fafc;
+.ig-theme-light {
+  --ig-accent: #0f766e;        /* selection, focus, sort arrows */
+  --ig-header-bg: #f0fdfa;
+  --ig-row-alt: #f8fafc;
 }
 ```
 
-Other variables include `--lg-bg`, `--lg-fg`, `--lg-muted`, `--lg-border`, `--lg-selected`, `--lg-group-bg`
-and `--lg-range`. They are listed at the top of `lattice-grid.css`.
+Other variables include `--ig-bg`, `--ig-fg`, `--ig-muted`, `--ig-border`, `--ig-selected`, `--ig-group-bg`
+and `--ig-range`. They are listed at the top of `inman-grid.css`.
 
 ---
 
@@ -584,8 +584,8 @@ and `--lg-range`. They are listed at the top of `lattice-grid.css`.
 ## Run the demo
 
 ```bash
-git clone https://github.com/michaelinman28/lattice-grid.git
-cd lattice-grid
+git clone https://github.com/michaelinman28/inman-grid.git
+cd inman-grid
 python3 -m http.server 8000      # any static web server works
 # open http://localhost:8000
 ```

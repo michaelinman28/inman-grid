@@ -1,6 +1,6 @@
 {
-  "name": "Lattice Grid kit",
-  "id": "lattice-grid-design-kit",
+  "name": "Inman Grid kit",
+  "id": "inman-grid-design-kit",
   "api": "1.0.0",
   "main": "code.js",
   "editorType": ["figma"],

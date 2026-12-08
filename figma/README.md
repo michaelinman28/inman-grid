@@ -1,6 +1,6 @@
-# Lattice Grid: Figma design kit
+# Inman Grid: Figma design kit
 
-This folder holds a small Figma plugin. Run it once and it **builds the whole Lattice Grid design kit
+This folder holds a small Figma plugin. Run it once and it **builds the whole Inman Grid design kit
 for you**, with real Figma components and variant options. No account access or network is needed.
 
 **Works on the free Starter plan.** Starter files are limited to 3 pages, so the kit is built entirely on
@@ -13,7 +13,7 @@ Overlays). It never creates pages. If the page already has work on it, the kit i
 2. Open the **Figma desktop app**. Development plugins can't be imported in the browser version.
 3. Open a **Design** file (a new one is easiest). FigJam, Slides and Make files won't run it.
 4. Menu → **Plugins → Development → Import plugin from manifest…** and pick `figma/manifest.json`.
-5. Menu → **Plugins → Development → Lattice Grid kit**. Building the six pages takes a few seconds.
+5. Menu → **Plugins → Development → Inman Grid kit**. Building the six pages takes a few seconds.
 
 Re-run it whenever you want a fresh copy. Each run adds a new set of sections beside what's already there.
 
@@ -58,4 +58,4 @@ These show roughly what the plugin draws:
 ## Notes
 
 - Uses the Inter font, which Figma includes.
-- The colours match `lattice-grid.css`. If you change the CSS theme, update `THEMES` at the top of `code.js`.
+- The colours match `inman-grid.css`. If you change the CSS theme, update `THEMES` at the top of `code.js`.

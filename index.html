@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lattice Grid Demo</title>
-  <link rel="stylesheet" href="lattice-grid.css?v=1.8.0">
+  <title>Inman Grid Demo</title>
+  <link rel="stylesheet" href="inman-grid.css?v=1.8.0">
   <style>
     :root {
       --page-bg: #eef1f5; --page-fg: #1f2430; --page-muted: #5b6474; --card-bg: #ffffff; --card-border: #d9dee5; --accent: #2563eb;
@@ -80,7 +80,7 @@
 <body>
   <header class="page">
     <div>
-      <h1 style="margin:0;font-size:22px">Lattice Grid</h1>
+      <h1 style="margin:0;font-size:22px">Inman Grid</h1>
       <p>A dependency-free JavaScript data grid built from scratch, with grouping, pivoting, tree data, master/detail, range selection, charts, Excel export and more.</p>
     </div>
     <button id="theme" type="button">◐ Theme</button>
@@ -129,7 +129,7 @@
         </div>
         <div class="card" style="grid-column: span 2; min-width: 0">
           <h3>The configuration</h3>
-<pre class="code">new LatticeGrid('#simpleGrid', {
+<pre class="code">new InmanGrid('#simpleGrid', {
   columns, rows, rowId: (r) =&gt; r.id,
   rowReorder: true,          // drag-and-drop rows
   columnMove: true,          // drag headers to reorder columns (default)
@@ -212,7 +212,7 @@
 
     <section class="panel" id="panel-detail">
       <div class="controls">
-        <span style="color:var(--page-muted)">Click ▶ on a customer to open a nested grid of their orders. The detail grids are full Lattice Grid instances.</span>
+        <span style="color:var(--page-muted)">Click ▶ on a customer to open a nested grid of their orders. The detail grids are full Inman Grid instances.</span>
       </div>
       <div class="grid-host" id="detailGrid"></div>
     </section>
@@ -358,18 +358,18 @@
     </section>
   </main>
 
-  <script src="lattice-grid.js?v=1.8.0"></script>
+  <script src="inman-grid.js?v=1.8.0"></script>
   <script>
   (function () {
     'use strict';
-    // The demo needs the matching library version. A cached older lattice-grid.js would otherwise
+    // The demo needs the matching library version. A cached older inman-grid.js would otherwise
     // break the page, so say so plainly instead of failing silently.
     const NEEDED = '1.8.0';
-    if (typeof LatticeGrid === 'undefined' || LatticeGrid.version !== NEEDED) {
+    if (typeof InmanGrid === 'undefined' || InmanGrid.version !== NEEDED) {
       const msg = document.createElement('div');
       msg.setAttribute('role', 'alert');
       msg.style.cssText = 'margin:12px auto;max-width:1500px;padding:12px 16px;border-radius:8px;background:#fef3c7;color:#78350f;border:1px solid #f59e0b;font:14px/1.5 system-ui,sans-serif';
-      msg.textContent = 'This page loaded an out-of-date copy of lattice-grid.js (' + (typeof LatticeGrid === 'undefined' ? 'missing' : 'v' + LatticeGrid.version) +
+      msg.textContent = 'This page loaded an out-of-date copy of inman-grid.js (' + (typeof InmanGrid === 'undefined' ? 'missing' : 'v' + InmanGrid.version) +
         ', needs v' + NEEDED + '). Please hard-refresh the page (Ctrl+Shift+R, or Cmd+Shift+R on a Mac).';
       document.body.insertBefore(msg, document.body.firstChild);
     }
@@ -487,7 +487,7 @@
     function createSales() {
       const prev = sales ? sales.getState() : null;
       if (sales) sales.destroy();
-      sales = new LatticeGrid('#salesGrid', {
+      sales = new InmanGrid('#salesGrid', {
         columns: salesColumns,
         rows: salesRows,
         rowId: (d) => d.id,
@@ -535,12 +535,12 @@
     document.getElementById('paging').addEventListener('change', (e) => sales.setPagination(e.target.checked));
     document.getElementById('save').addEventListener('click', () => {
       savedState = sales.getState();
-      try { localStorage.setItem('lattice-demo-state', JSON.stringify(savedState)); } catch (e) { /* storage unavailable */ }
+      try { localStorage.setItem('inman-demo-state', JSON.stringify(savedState)); } catch (e) { /* storage unavailable */ }
       log('state saved (columns, sort, filters, grouping, pivot)');
     });
     document.getElementById('restore').addEventListener('click', () => {
       let s = savedState;
-      if (!s) { try { s = JSON.parse(localStorage.getItem('lattice-demo-state')); } catch (e) { s = null; } }
+      if (!s) { try { s = JSON.parse(localStorage.getItem('inman-demo-state')); } catch (e) { s = null; } }
       if (s) { sales.setState(s); log('state restored'); } else log('no saved state yet');
     });
     const liveBtn = document.getElementById('live');
@@ -588,7 +588,7 @@
     let tree = null;
     function createTree() {
       if (tree) return;
-      tree = new LatticeGrid('#treeGrid', {
+      tree = new InmanGrid('#treeGrid', {
         treeData: true,
         getTreePath: (d) => d.path,
         treeColumnHeader: 'Employee',
@@ -631,7 +631,7 @@
     let detail = null;
     function createDetail() {
       if (detail) return;
-      detail = new LatticeGrid('#detailGrid', {
+      detail = new InmanGrid('#detailGrid', {
         rows: makeCustomers(),
         rowId: (d) => d.id,
         masterDetail: true,
@@ -653,7 +653,7 @@
           const host = document.createElement('div');
           host.style.height = '100%';
           p.container.appendChild(host);
-          p.container._grid = new LatticeGrid(host, {
+          p.container._grid = new InmanGrid(host, {
             rows: p.data.orders,
             toolbar: false, groupPanel: false, statusBar: true, floatingFilters: false, totalsRow: true,
             theme: p.theme, rowHeight: 30, headerHeight: 34,
@@ -709,7 +709,7 @@
     let simple = null;
     function createSimple() {
       if (simple) simple.destroy();
-      simple = new LatticeGrid('#simpleGrid', {
+      simple = new InmanGrid('#simpleGrid', {
         columns: simpleColumns, rows: makeTeam(200), rowId: (r) => r.id, theme, pageSize: 25,
         rowReorder: true, columnMove: true, floatingFilters: true,
         toolbar: { quickFilter: true }, groupPanel: false, sideBar: false, statusBar: true,
@@ -828,7 +828,7 @@
     let models = null;
     function createModels() {
       if (models) return;
-      models = new LatticeGrid('#modelsGrid', {
+      models = new InmanGrid('#modelsGrid', {
         columns: modelColumns, rows: modelRows, rowId: (r) => r.id, theme,
         toolbar: { quickFilter: true }, groupPanel: false, sideBar: false, statusBar: true,
         columnMenu: false, contextMenu: false, rangeSelection: false, fillHandle: false, readOnly: true,
@@ -882,7 +882,7 @@
     let classes = null;
     function createClasses() {
       if (classes) return;
-      classes = new LatticeGrid('#classesGrid', {
+      classes = new InmanGrid('#classesGrid', {
         columns: classColumns, rows: classRows, rowId: (r) => r.id, theme,
         toolbar: { quickFilter: true }, groupPanel: false, groupBy: [], groupDefaultExpanded: 1, sideBar: false, statusBar: true,
         columnMenu: false, contextMenu: false, rangeSelection: false, fillHandle: false, readOnly: true,
@@ -938,7 +938,7 @@
     let properties = null;
     function createProperties() {
       if (properties) return;
-      properties = new LatticeGrid('#propertiesGrid', {
+      properties = new InmanGrid('#propertiesGrid', {
         columns: propertyColumns, rows: propertyRows, rowId: (r) => r.id, theme,
         toolbar: { quickFilter: true }, groupPanel: false, groupBy: [], groupDefaultExpanded: 1, sideBar: false, statusBar: true,
         columnMenu: false, contextMenu: false, rangeSelection: false, fillHandle: false, readOnly: true,
@@ -1053,7 +1053,7 @@
     let adv = null;
     function createAdvanced() {
       if (adv) return;
-      adv = new LatticeGrid('#advGrid', {
+      adv = new InmanGrid('#advGrid', {
         columns: accountColumns, rows: accountRows, rowId: (r) => r.id, theme,
         advancedFilter: true, floatingFilters: false, groupPanel: false, toolbar: false,
         sideBar: false, columnMenu: false, contextMenu: false, rangeSelection: false,
