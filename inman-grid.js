@@ -1,5 +1,5 @@
 /*!
- * Inman Grid v1.8.0
+ * Inman Grid v1.9.0
  * A dependency-free JavaScript data grid written from scratch.
  * MIT License.
  *
@@ -2348,11 +2348,16 @@
         const q = this._cellFromPoint(ev.clientX, ev.clientY);
         if (q && (q.r !== last.r || q.c !== last.c)) { last = q; this._setRange(this.focus, q); }
       };
-      const up = () => {
+      const up = (ev) => {
         window.removeEventListener('mousemove', move);
         window.removeEventListener('mouseup', up);
         clearInterval(this._asTimer);
         this._asTimer = 0;
+        // A plain click on a data row: pressed and released on the same row without dragging.
+        if (ev && !e.shiftKey && entry.kind === 'leaf' && last.r === p.r && last.c === p.c) {
+          const q = this._cellFromPoint(ev.clientX, ev.clientY);
+          if (q && q.r === p.r) this.emit('rowClicked', { data: entry.node.data, rowIndex: p.r, event: ev });
+        }
       };
       window.addEventListener('mousemove', move);
       window.addEventListener('mouseup', up);
@@ -4211,6 +4216,6 @@
   InmanGrid.aggregates = AGGS;
   InmanGrid.sparkline = sparklineSvg;
   InmanGrid.chartSvg = chartSvg;
-  InmanGrid.version = '1.8.0';
+  InmanGrid.version = '1.9.0';
   global.InmanGrid = InmanGrid;
 })(typeof window !== 'undefined' ? window : this);

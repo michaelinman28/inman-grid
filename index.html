@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Inman Grid Demo</title>
-  <link rel="stylesheet" href="inman-grid.css?v=1.8.0">
+  <link rel="stylesheet" href="inman-grid.css?v=1.9.0">
   <!-- Tailwind styles the Models, Classes and Properties tabs. The grid itself only needs inman-grid.css.
        Tailwind's base reset (preflight) is left out so it cannot change the grid or the other tabs. -->
   <script>
@@ -273,7 +273,7 @@
             <li><b>Prefix, Title, Author:</b> text columns. Author and model status use a checkbox filter (<b>All</b>)</li>
             <li>Two versions of <b>Minimal Financial Services Ontology</b>: <b>1.0</b> Published and <b>1.1</b> In review</li>
             <li><b>Version:</b> sorts as a version (1.10 comes after 1.9), including a <kbd class="rounded border border-line bg-page px-1 font-mono text-xs text-ink">-beta</kbd> suffix</li>
-            <li><b>Table / Cards:</b> switch between the grid and one card per model. In card view a search box filters the cards by any word on them, and its × clears the search</li>
+            <li><b>Table / Cards:</b> switch between the grid and one card per model. Click a row or a card to open that model in a form. In card view a search box filters the cards by any word on them, and its × clears the search</li>
             <li><b>Classes, Data Properties, Object Properties:</b> how many of each that version of the model contains, counted from the rows on the Classes and Properties tabs</li>
             <li><b>☰ Columns:</b> tick or untick a column to show or hide it, in the table and on the cards</li>
             <li><b>Last Updated Date:</b> a date column, newest first</li>
@@ -332,7 +332,7 @@
             <li><b>Class Name</b> and <b>Parent Class:</b> a class and the class it inherits from. A blank parent is a root class</li>
             <li><b>Grouping:</b> starts off, with no group bar and a flat list. Turning it on shows the bar and groups by <b>Parent Class</b></li>
             <li><b>BKM:</b> the ontology name, <b>Minimal Financial Services Ontology</b>, on every class. <b>All</b> opens a checkbox list, the same filter as Parent Class and Model Status</li>
-            <li><b>Table / Cards:</b> switch between the grid and one card per class. In card view a search box filters the cards by any word on them, and its × clears the search</li>
+            <li><b>Table / Cards:</b> switch between the grid and one card per class. Click a row or a card to open that class in a form. In card view a search box filters the cards by any word on them, and its × clears the search</li>
             <li><b>Data Properties</b> and <b>Object Properties:</b> how many properties of each type have this class as their source class, counted from the Properties tab. Inherited properties are not counted</li>
             <li><b>☰ Columns:</b> tick or untick a column to show or hide it, in the table and on the cards</li>
             <li><b>Model Status:</b> Draft, In review, Published, or Retired</li>
@@ -388,7 +388,7 @@
           <ul class="m-0 pl-[18px] text-[13px] text-muted">
             <li><b>Property Code:</b> the local name, such as <b>ownsAccount</b></li>
             <li><b>BKM:</b> the ontology name, <b>Minimal Financial Services Ontology</b>, on every property. <b>All</b> opens a checkbox list, the same filter as Property Type and Model Status</li>
-            <li><b>Table / Cards:</b> switch between the grid and one card per property. In card view a search box filters the cards by any word on them, and its × clears the search</li>
+            <li><b>Table / Cards:</b> switch between the grid and one card per property. Click a row or a card to open that property in a form. In card view a search box filters the cards by any word on them, and its × clears the search</li>
             <li><b>Property Type:</b> Object or Data</li>
             <li><b>Source Class</b> and <b>Destination Class:</b> the two classes an object property connects. A data property has no destination class</li>
             <li><b>Data Type:</b> the XSD type name of a data property: string, decimal, or dateTime. Blank for an object property</li>
@@ -429,13 +429,31 @@
     </section>
   </main>
 
-  <script src="inman-grid.js?v=1.8.0"></script>
+  <!-- The form that opens when a model, class or property row or card is clicked -->
+  <dialog id="recordDialog" aria-labelledby="recordTitle" class="m-auto w-[min(640px,calc(100vw-24px))] overflow-hidden rounded-xl border border-line bg-card p-0 font-sans text-ink shadow-2xl backdrop:bg-black/50">
+    <form method="dialog" class="m-0 flex max-h-[calc(100dvh-24px)] flex-col">
+      <header class="flex items-start gap-3 border-b border-line px-5 py-4">
+        <div class="min-w-0 flex-1">
+          <p id="recordKind" class="m-0 text-xs font-semibold uppercase tracking-wide text-muted"></p>
+          <h2 id="recordTitle" class="m-0 mt-0.5 text-lg font-semibold leading-snug text-ink"></h2>
+        </div>
+        <span id="recordStatus" class="mt-1 shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold"></span>
+        <button type="submit" title="Close" aria-label="Close" class="h-8 w-8 shrink-0 cursor-pointer rounded-md border-0 bg-transparent p-0 text-xl leading-none text-muted hover:bg-page hover:text-ink">×</button>
+      </header>
+      <div id="recordFields" class="grid gap-x-4 gap-y-3 overflow-auto px-5 py-4 sm:grid-cols-2"></div>
+      <footer class="flex justify-end border-t border-line px-5 py-3">
+        <button type="submit" class="h-8 cursor-pointer rounded-md border border-line bg-card px-2.5 font-sans text-sm text-ink hover:border-accent hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white px-4">Close</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <script src="inman-grid.js?v=1.9.0"></script>
   <script>
   (function () {
     'use strict';
     // The demo needs the matching library version. A cached older inman-grid.js would otherwise
     // break the page, so say so plainly instead of failing silently.
-    const NEEDED = '1.8.0';
+    const NEEDED = '1.9.0';
     if (typeof InmanGrid === 'undefined' || InmanGrid.version !== NEEDED) {
       const msg = document.createElement('div');
       msg.setAttribute('role', 'alert');
@@ -905,6 +923,7 @@
         columnMenu: false, contextMenu: false, rangeSelection: false, fillHandle: false, readOnly: true,
       });
       window.modelsGrid = models;
+      models.on('rowClicked', (e) => openRecord('model', e.data)); // a click on a row opens its form
     }
     document.getElementById('panel-models').addEventListener('mousedown', (e) => {
       const btn = e.target.closest && e.target.closest('[data-model-action]');
@@ -959,6 +978,7 @@
         columnMenu: false, contextMenu: false, rangeSelection: false, fillHandle: false, readOnly: true,
       });
       window.classesGrid = classes;
+      classes.on('rowClicked', (e) => openRecord('class', e.data)); // a click on a row opens its form
     }
     document.getElementById('classGrouping').addEventListener('click', () => {
       if (!classes) return;
@@ -1015,6 +1035,7 @@
         columnMenu: false, contextMenu: false, rangeSelection: false, fillHandle: false, readOnly: true,
       });
       window.propertiesGrid = properties;
+      properties.on('rowClicked', (e) => openRecord('property', e.data)); // a click on a row opens its form
     }
     document.getElementById('propertyGrouping').addEventListener('click', () => {
       if (!properties) return;
@@ -1100,6 +1121,29 @@
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) toggle(false); });
     }
 
+    // ---------- The form that opens for one model, class or property ----------
+    // Read-only: it shows every column of the row, including ones hidden with the column chooser.
+    const recordConfigs = {};
+    function openRecord(key, row) {
+      const cfg = recordConfigs[key], dialog = document.getElementById('recordDialog');
+      if (!cfg || !row || dialog.open) return;
+      document.getElementById('recordKind').textContent = cfg.noun;
+      document.getElementById('recordTitle').textContent = row[cfg.titleField];
+      const status = document.getElementById('recordStatus'), value = row[cfg.statusField];
+      status.textContent = value || '';
+      status.hidden = !value;
+      status.className = status.className.replace(/ (bg|text)-\S+-\d+/g, '') + ' ' + (TW_STATUS[value] || '');
+      document.getElementById('recordFields').innerHTML = cfg.defs.filter((d) => d.field).map((d) => {
+        const v = row[d.field];
+        return '<label class="flex min-w-0 flex-col gap-1 text-xs font-medium text-muted' + (d.field === cfg.titleField ? ' sm:col-span-2' : '') + '">' + escapeHtml(d.header) +
+          '<input type="text" readonly name="' + escapeHtml(d.field) + '" value="' + escapeHtml(v == null ? '' : v) + '" placeholder="—" class="h-9 min-w-0 rounded-md border border-line bg-page px-2.5 font-sans text-sm text-ink outline-none placeholder:text-muted focus:border-accent' + (d.type === 'number' ? ' tabular-nums' : '') + '">' +
+          '</label>';
+      }).join('');
+      dialog.showModal();
+    }
+    // A click on the dimmed area outside the form closes it.
+    document.getElementById('recordDialog').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+
     // cfg: { host, getGrid, rows, defs, titleField, subtitle(row), statusField, noun, actions: [[action, label, icon]] }
     function attachCardView(key, cfg) {
       const host = document.getElementById(cfg.host), wrap = document.getElementById(key + 'CardsWrap'), list = document.getElementById(key + 'Cards');
@@ -1107,6 +1151,7 @@
       const switchEl = document.getElementById(key + 'View');
       const tableOnly = host.parentNode.querySelectorAll('[data-table-only]');
       let view = 'table';
+      recordConfigs[key] = cfg;
       // The columns ticked in the column chooser, in the grid's current column order.
       function shownDefs() {
         const grid = cfg.getGrid();
@@ -1118,7 +1163,7 @@
         const fields = defs.filter((d) => d.field && d.field !== cfg.titleField && d.field !== cfg.statusField);
         const showActions = defs.some((d) => !d.field);
         const sub = cfg.subtitle ? cfg.subtitle(row) : '';
-        return '<article class="flex flex-col rounded-lg border border-line bg-card p-3.5">' +
+        return '<article data-id="' + row.id + '" tabindex="0" aria-label="Open ' + escapeHtml(row[cfg.titleField]) + '" class="flex cursor-pointer flex-col rounded-lg border border-line bg-card p-3.5 outline-none hover:border-accent focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30">' +
           '<header class="flex items-start justify-between gap-2"><div class="min-w-0">' +
           '<h3 class="m-0 text-[15px] font-semibold leading-snug text-ink">' + escapeHtml(row[cfg.titleField]) + '</h3>' +
           (sub ? '<p class="m-0 mt-0.5 text-xs text-muted">' + escapeHtml(sub) + '</p>' : '') + '</div>' +
@@ -1162,9 +1207,14 @@
       clear.addEventListener('click', () => { search.value = ''; render(); search.focus(); });
       // The action buttons are handled on mousedown (see the panel listeners above). A click with
       // detail 0 comes from the keyboard, so pass it on as a mousedown to make Enter and Space work.
+      const rowOfCard = (el) => { const card = el.closest('article[data-id]'); return card && cfg.rows.find((r) => String(r.id) === card.dataset.id); };
       list.addEventListener('click', (e) => {
         const b = e.target.closest('[data-model-action]');
-        if (b && e.detail === 0) b.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+        if (b) { if (e.detail === 0) b.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); return; }
+        openRecord(key, rowOfCard(e.target)); // a click anywhere else on a card opens its form
+      });
+      list.addEventListener('keydown', (e) => { // Enter or Space on a focused card opens it too
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('article[data-id]')) { e.preventDefault(); openRecord(key, rowOfCard(e.target)); }
       });
       return render;
     }

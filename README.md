@@ -533,6 +533,7 @@ grid.off('cellValueChanged', handler);
 |---|---|
 | `cellValueChanged` | `{ data, column, oldValue, newValue }` |
 | `selectionChanged` | array of selected row objects |
+| `rowClicked` | `{ data, rowIndex, event }`. Fires on a plain click on a data row, not on a drag, a Shift+click or a group row |
 | `sortChanged` | `[{ id, dir }]` |
 | `filterChanged` | filter model object |
 | `rangeChanged` | `{ r1, r2, c1, c2 }` |
