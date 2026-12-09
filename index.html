@@ -273,7 +273,7 @@
             <li><b>Prefix, Title, Author:</b> text columns. Author and model status use a checkbox filter (<b>All</b>)</li>
             <li>Two versions of <b>Minimal Financial Services Ontology</b>: <b>1.0</b> Published and <b>1.1</b> In review</li>
             <li><b>Version:</b> sorts as a version (1.10 comes after 1.9), including a <kbd class="rounded border border-line bg-page px-1 font-mono text-xs text-ink">-beta</kbd> suffix</li>
-            <li><b>Table / Cards:</b> switch between the grid and one card per model. Click a row or a card to open that model in a form. In card view a search box filters the cards by any word on them, and its × clears the search</li>
+            <li><b>Table / Cards:</b> switch between the grid and one card per model. Click a row or a card to open that model in a floating form, which you can drag by its header. In card view a search box filters the cards by any word on them, and its × clears the search</li>
             <li><b>Classes, Data Properties, Object Properties:</b> how many of each that version of the model contains, counted from the rows on the Classes and Properties tabs</li>
             <li><b>☰ Columns:</b> tick or untick a column to show or hide it, in the table and on the cards</li>
             <li><b>Last Updated Date:</b> a date column, newest first</li>
@@ -332,7 +332,7 @@
             <li><b>Class Name</b> and <b>Parent Class:</b> a class and the class it inherits from. A blank parent is a root class</li>
             <li><b>Grouping:</b> starts off, with no group bar and a flat list. Turning it on shows the bar and groups by <b>Parent Class</b></li>
             <li><b>BKM:</b> the ontology name, <b>Minimal Financial Services Ontology</b>, on every class. <b>All</b> opens a checkbox list, the same filter as Parent Class and Model Status</li>
-            <li><b>Table / Cards:</b> switch between the grid and one card per class. Click a row or a card to open that class in a form. In card view a search box filters the cards by any word on them, and its × clears the search</li>
+            <li><b>Table / Cards:</b> switch between the grid and one card per class. Click a row or a card to open that class in a floating form, which you can drag by its header. In card view a search box filters the cards by any word on them, and its × clears the search</li>
             <li><b>Data Properties</b> and <b>Object Properties:</b> how many properties of each type have this class as their source class, counted from the Properties tab. Inherited properties are not counted</li>
             <li><b>☰ Columns:</b> tick or untick a column to show or hide it, in the table and on the cards</li>
             <li><b>Model Status:</b> Draft, In review, Published, or Retired</li>
@@ -388,7 +388,7 @@
           <ul class="m-0 pl-[18px] text-[13px] text-muted">
             <li><b>Property Code:</b> the local name, such as <b>ownsAccount</b></li>
             <li><b>BKM:</b> the ontology name, <b>Minimal Financial Services Ontology</b>, on every property. <b>All</b> opens a checkbox list, the same filter as Property Type and Model Status</li>
-            <li><b>Table / Cards:</b> switch between the grid and one card per property. Click a row or a card to open that property in a form. In card view a search box filters the cards by any word on them, and its × clears the search</li>
+            <li><b>Table / Cards:</b> switch between the grid and one card per property. Click a row or a card to open that property in a floating form, which you can drag by its header. In card view a search box filters the cards by any word on them, and its × clears the search</li>
             <li><b>Property Type:</b> Object or Data</li>
             <li><b>Source Class</b> and <b>Destination Class:</b> the two classes an object property connects. A data property has no destination class</li>
             <li><b>Data Type:</b> the XSD type name of a data property: string, decimal, or dateTime. Blank for an object property</li>
@@ -429,10 +429,11 @@
     </section>
   </main>
 
-  <!-- The form that opens when a model, class or property row or card is clicked -->
-  <dialog id="recordDialog" aria-labelledby="recordTitle" class="m-auto w-[min(640px,calc(100vw-24px))] overflow-hidden rounded-xl border border-line bg-card p-0 font-sans text-ink shadow-2xl backdrop:bg-black/50">
+  <!-- The form that opens when a model, class or property row or card is clicked. It floats over the page
+       (the page behind stays usable) and can be dragged by its header. -->
+  <dialog id="recordDialog" aria-labelledby="recordTitle" class="fixed z-[1000] m-0 w-[min(640px,calc(100vw-24px))] overflow-hidden rounded-xl border border-line bg-card p-0 font-sans text-ink shadow-2xl">
     <form method="dialog" class="m-0 flex max-h-[calc(100dvh-24px)] flex-col">
-      <header class="flex items-start gap-3 border-b border-line px-5 py-4">
+      <header id="recordDragHandle" title="Drag to move" class="flex cursor-move touch-none select-none items-start gap-3 border-b border-line px-5 py-4">
         <div class="min-w-0 flex-1">
           <p id="recordKind" class="m-0 text-xs font-semibold uppercase tracking-wide text-muted"></p>
           <h2 id="recordTitle" class="m-0 mt-0.5 text-lg font-semibold leading-snug text-ink"></h2>
@@ -1123,10 +1124,11 @@
 
     // ---------- The form that opens for one model, class or property ----------
     // Read-only: it shows every column of the row, including ones hidden with the column chooser.
+    // It floats: the page behind stays usable, and clicking another row or card swaps the contents.
     const recordConfigs = {};
     function openRecord(key, row) {
       const cfg = recordConfigs[key], dialog = document.getElementById('recordDialog');
-      if (!cfg || !row || dialog.open) return;
+      if (!cfg || !row) return;
       document.getElementById('recordKind').textContent = cfg.noun;
       document.getElementById('recordTitle').textContent = row[cfg.titleField];
       const status = document.getElementById('recordStatus'), value = row[cfg.statusField];
@@ -1139,10 +1141,46 @@
           '<input type="text" readonly name="' + escapeHtml(d.field) + '" value="' + escapeHtml(v == null ? '' : v) + '" placeholder="—" class="h-9 min-w-0 rounded-md border border-line bg-page px-2.5 font-sans text-sm text-ink outline-none placeholder:text-muted focus:border-accent' + (d.type === 'number' ? ' tabular-nums' : '') + '">' +
           '</label>';
       }).join('');
-      dialog.showModal();
+      if (!dialog.open) { // already open: keep it where the user dragged it and just swap the contents
+        dialog.show();
+        recordMoved = false;
+        centreRecord();
+      }
     }
-    // A click on the dimmed area outside the form closes it.
-    document.getElementById('recordDialog').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+    // Move the form. It may hang off the left, right or bottom edge, but its header (the part you
+    // drag) always stays on screen so it can be pulled back.
+    let recordMoved = false; // has the user dragged it since it opened?
+    function placeRecord(left, top) {
+      const dialog = document.getElementById('recordDialog'), keep = 96;
+      dialog.style.left = Math.min(Math.max(keep - dialog.offsetWidth, left), window.innerWidth - keep) + 'px';
+      dialog.style.top = Math.min(Math.max(8, top), Math.max(8, window.innerHeight - 64)) + 'px';
+    }
+    function centreRecord() {
+      const dialog = document.getElementById('recordDialog');
+      placeRecord((window.innerWidth - dialog.offsetWidth) / 2, Math.max(8, (window.innerHeight - dialog.offsetHeight) / 2));
+    }
+    (function () {
+      const dialog = document.getElementById('recordDialog'), handle = document.getElementById('recordDragHandle');
+      let drag = null; // where in the form the pointer grabbed it
+      handle.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || e.target.closest('button')) return; // the × button still closes
+        drag = { x: e.clientX - dialog.offsetLeft, y: e.clientY - dialog.offsetTop };
+        recordMoved = true;
+        handle.setPointerCapture(e.pointerId);
+        e.preventDefault();
+      });
+      handle.addEventListener('pointermove', (e) => { if (drag) placeRecord(e.clientX - drag.x, e.clientY - drag.y); });
+      const stop = () => { drag = null; };
+      handle.addEventListener('pointerup', stop);
+      handle.addEventListener('pointercancel', stop);
+      // Until it has been dragged the form stays centred, even as its size settles or the window changes.
+      const settle = () => { if (!dialog.open) return; if (recordMoved) placeRecord(dialog.offsetLeft, dialog.offsetTop); else centreRecord(); };
+      window.addEventListener('resize', settle);
+      new ResizeObserver(settle).observe(dialog);
+      // The form is not modal, so Esc and changing tab close it here.
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dialog.open) dialog.close(); });
+      document.querySelectorAll('button[data-tab]').forEach((b) => b.addEventListener('click', () => { if (dialog.open) dialog.close(); }));
+    })();
 
     // cfg: { host, getGrid, rows, defs, titleField, subtitle(row), statusField, noun, actions: [[action, label, icon]] }
     function attachCardView(key, cfg) {
