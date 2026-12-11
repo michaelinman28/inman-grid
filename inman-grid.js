@@ -1,5 +1,5 @@
 /*!
- * Inman Grid v1.9.0
+ * Inman Grid v1.10.0
  * A dependency-free JavaScript data grid written from scratch.
  * MIT License.
  *
@@ -575,6 +575,7 @@
     statusBar: true,
     toolbar: true, // true = all items, or { quickFilter, find, undoRedo, expandCollapse, export, panels }
     floatingFilters: true,
+    filterButtons: false, // true: a funnel button on each column header that opens that column's filter box
     pagination: false,
     pageSize: 100,
     treeData: false,
@@ -1608,7 +1609,18 @@
         if (this.sorts.length > 1) s.appendChild(el('sub', null, String(si + 1)));
         d.appendChild(s);
       }
-      if (this.filters.has(c.id)) { const f = el('span', 'ig-filter-ind'); f.innerHTML = FUNNEL_SVG; f.title = 'Filtered'; d.appendChild(f); }
+      const filtered = this.filters.has(c.id);
+      if (this.o.filterButtons && c.filterType && !c.generated) {
+        // Always-visible funnel button: opens the column's filter box, and is highlighted while a filter is on.
+        const f = el('button', 'ig-hfilter' + (filtered ? ' ig-active' : ''));
+        f.type = 'button';
+        f.innerHTML = FUNNEL_SVG;
+        f.title = filtered ? 'Filter (on)' : 'Filter';
+        f.setAttribute('aria-label', 'Filter ' + c.header + (filtered ? ' (on)' : ''));
+        f.setAttribute('aria-haspopup', 'dialog');
+        f.dataset.filterBtn = c.id;
+        d.appendChild(f);
+      } else if (filtered) { const f = el('span', 'ig-filter-ind'); f.innerHTML = FUNNEL_SVG; f.title = 'Filtered'; d.appendChild(f); }
       if (this.o.columnMenu) {
         const m = el('button', 'ig-hmenu', '⋮');
         m.type = 'button';
@@ -2139,6 +2151,16 @@
       this.headerEl.addEventListener('click', (e) => {
         const t = e.target;
         if (t.dataset.menu) { e.stopPropagation(); this._openColumnMenu(this._colById(t.dataset.menu), t); return; }
+        const fb = t.closest('[data-filter-btn]');
+        if (fb) {
+          e.stopPropagation();
+          // The press that led to this click has already closed an open popup. If it was this column's
+          // filter box, leave it closed, so the button works as a toggle.
+          const shut = this._popupClosed;
+          if (shut && shut.filterFor === fb.dataset.filterBtn && performance.now() - shut.at < 500) return;
+          this.openFilterPopup(this._colById(fb.dataset.filterBtn), fb);
+          return;
+        }
         if (t.dataset.selectAll) { e.preventDefault(); this.selectAllFiltered(!this._allFilteredSelected()); return; }
         if (t.dataset.ffSet) { this.openFilterPopup(this._colById(t.dataset.ffSet), t); }
       });
@@ -3700,6 +3722,7 @@
     openFilterPopup(col, anchor) {
       if (!col || !col.filterType) return;
       this._openPopup(this._buildFilterUI(col, true), anchor ? { anchor } : { x: 100, y: 100 });
+      this._popup.filterFor = col.id;
     }
 
     /* ---------------- column API ---------------- */
@@ -3974,6 +3997,7 @@
           this.advBuilderBtn.setAttribute('aria-expanded', 'false');
         }
       }
+      this._popupClosed = { filterFor: this._popup.filterFor || null, at: performance.now() };
       this._popup.off();
       this._popup.el.remove();
       this._popup = null;
@@ -4216,6 +4240,6 @@
   InmanGrid.aggregates = AGGS;
   InmanGrid.sparkline = sparklineSvg;
   InmanGrid.chartSvg = chartSvg;
-  InmanGrid.version = '1.9.0';
+  InmanGrid.version = '1.10.0';
   global.InmanGrid = InmanGrid;
 })(typeof window !== 'undefined' ? window : this);

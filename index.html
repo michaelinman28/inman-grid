@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Inman Grid Demo</title>
-  <link rel="stylesheet" href="inman-grid.css?v=1.9.0">
+  <link rel="stylesheet" href="inman-grid.css?v=1.10.0">
   <!-- Tailwind styles the Models, Classes and Properties tabs. The grid itself only needs inman-grid.css.
        Tailwind's base reset (preflight) is left out so it cannot change the grid or the other tabs. -->
   <script>
@@ -120,6 +120,7 @@
       <button data-tab="models" role="tab">Models</button>
       <button data-tab="classes" role="tab">Classes</button>
       <button data-tab="properties" role="tab">Properties</button>
+      <button data-tab="filterbtn" role="tab">Filter button</button>
       <button data-tab="advanced" role="tab">Advanced filter</button>
     </nav>
 
@@ -418,6 +419,43 @@
       </div>
     </section>
 
+    <section class="panel" id="panel-filterbtn">
+      <div class="controls">
+        <button type="button" id="fbClear">Clear all filters</button>
+        <span class="hint" id="fbSummary" aria-live="polite">No filters yet. Click the funnel on a column header to build one.</span>
+      </div>
+      <div class="simple-host" id="fbGrid"></div>
+      <div class="info">
+        <div class="card">
+          <h3>What this example shows</h3>
+          <ul>
+            <li><b>Funnel button:</b> every column header has one. Click it to open a filter box for that column</li>
+            <li><b>Customer:</b> a text condition such as contains, equals or starts with</li>
+            <li><b>Account, Country, Status:</b> a checkbox list of the values in the column, with a search box</li>
+            <li><b>Balance:</b> a number condition such as greater than or between</li>
+            <li><b>Opened:</b> a date condition such as before, after or between</li>
+            <li><b>Highlighted funnel:</b> the column has a filter on. Open the box again to change it, or press <b>Clear</b> to remove it</li>
+            <li><b>Closing the box:</b> press <b>Close</b>, press Esc, click outside it, or click the funnel again</li>
+          </ul>
+        </div>
+        <div class="card" style="grid-column: span 2; min-width: 0">
+          <h3>The options</h3>
+<pre class="code">new InmanGrid('#grid', {
+  columns: [
+    { field: 'customer', header: 'Customer', width: 180 },
+    { field: 'account',  header: 'Account', width: 140, filter: 'set' },
+    { field: 'country',  header: 'Country', width: 150, filter: 'set' },
+    { field: 'balance',  header: 'Balance', type: 'number', width: 140 },
+    { field: 'opened',   header: 'Opened', type: 'date', width: 140 },
+    { field: 'status',   header: 'Status', width: 130, filter: 'set' },
+  ],
+  rows,
+  filterButtons: true,     // the funnel button on each header
+  floatingFilters: false,  // no filter boxes under the headers
+});</pre>
+        </div>
+      </div>
+    </section>
     <section class="panel" id="panel-advanced">
       <div class="controls">
         <button type="button" id="advExAnd">USA and open</button>
@@ -448,13 +486,13 @@
     </form>
   </dialog>
 
-  <script src="inman-grid.js?v=1.9.0"></script>
+  <script src="inman-grid.js?v=1.10.0"></script>
   <script>
   (function () {
     'use strict';
     // The demo needs the matching library version. A cached older inman-grid.js would otherwise
     // break the page, so say so plainly instead of failing silently.
-    const NEEDED = '1.9.0';
+    const NEEDED = '1.10.0';
     if (typeof InmanGrid === 'undefined' || InmanGrid.version !== NEEDED) {
       const msg = document.createElement('div');
       msg.setAttribute('role', 'alert');
@@ -1317,6 +1355,36 @@
       });
     });
 
+    // ---------- Filter button example ----------
+    // The same accounts as the Advanced filter example. Each header has a funnel button that opens a
+    // filter box for its column (filterButtons: true).
+    const fbColumns = [
+      { field: 'customer', header: 'Customer', width: 180 },
+      { field: 'account', header: 'Account', width: 140, filter: 'set' },
+      { field: 'country', header: 'Country', width: 150, filter: 'set' },
+      { field: 'balance', header: 'Balance', type: 'number', width: 140, format: money },
+      { field: 'opened', header: 'Opened', type: 'date', width: 140 },
+      { field: 'status', header: 'Status', width: 130, filter: 'set' },
+    ];
+    let fb = null;
+    function createFilterButton() {
+      if (fb) return;
+      fb = new InmanGrid('#fbGrid', {
+        columns: fbColumns, rows: accountRows.map((r) => Object.assign({}, r)), rowId: (r) => r.id, theme,
+        filterButtons: true, floatingFilters: false, groupPanel: false, toolbar: false,
+        sideBar: false, columnMenu: false, contextMenu: false, rangeSelection: false,
+        fillHandle: false, readOnly: true, statusBar: true,
+      });
+      window.fbGrid = fb;
+      fb.on('filterChanged', () => {
+        const on = fbColumns.filter((c) => Object.prototype.hasOwnProperty.call(fb.getFilterModel() || {}, c.field)).map((c) => c.header);
+        document.getElementById('fbSummary').textContent = on.length
+          ? 'Filtered on: ' + on.join(', ') + '.'
+          : 'No filters yet. Click the funnel on a column header to build one.';
+      });
+    }
+    document.getElementById('fbClear').addEventListener('click', () => { if (fb) fb.clearFilters(); });
+
     // ---------- tabs & theme ----------
     document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
       document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('on', x === b));
@@ -1326,11 +1394,12 @@
       if (b.dataset.tab === 'models') safely('modelsGrid', createModels);
       if (b.dataset.tab === 'classes') safely('classesGrid', createClasses);
       if (b.dataset.tab === 'properties') safely('propertiesGrid', createProperties);
+      if (b.dataset.tab === 'filterbtn') safely('fbGrid', createFilterButton);
       if (b.dataset.tab === 'advanced') safely('advGrid', createAdvanced);
     }));
     function applyTheme() {
       document.documentElement.dataset.theme = theme;
-      [simple, sales, tree, detail, models, classes, properties, adv].forEach((g) => g && g.setTheme(theme));
+      [simple, sales, tree, detail, models, classes, properties, fb, adv].forEach((g) => g && g.setTheme(theme));
     }
     document.getElementById('theme').addEventListener('click', () => { theme = theme === 'dark' ? 'light' : 'dark'; applyTheme(); });
     applyTheme();

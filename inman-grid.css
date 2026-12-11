@@ -154,6 +154,13 @@
 .ig-sort { color: var(--ig-accent); font-size: 10px; }
 .ig-sort sub { font-size: 9px; }
 .ig-filter-ind { color: var(--ig-accent); display: inline-flex; }
+.ig-hfilter {
+  border: 0; background: none; color: var(--ig-muted); cursor: pointer; width: 24px; height: 24px;
+  border-radius: 4px; flex: none; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+}
+.ig-hfilter svg { width: 13px; height: 13px; pointer-events: none; }
+.ig-hfilter:hover { background: var(--ig-border); color: var(--ig-fg); }
+.ig-hfilter.ig-active { color: var(--ig-accent); background: color-mix(in srgb, var(--ig-accent) 16%, transparent); }
 .ig-hmenu {
   border: 0; background: none; color: var(--ig-muted); cursor: pointer; width: 20px; height: 22px;
   border-radius: 4px; font-size: 15px; line-height: 1; opacity: 0; flex: none; padding: 0;

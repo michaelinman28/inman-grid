@@ -79,6 +79,7 @@ Features fall into three groups.
 | `toolbar` | Top bar with quick filter, find, undo/redo, expand/collapse and export buttons. Pass an object to pick items, e.g. `{ quickFilter: true }` |
 | `groupPanel` | "Drag a column here to group" bar |
 | `floatingFilters` | Filter inputs under each column header |
+| `filterButtons` | Funnel button on each column header that opens a filter box for that column (off by default) |
 | `statusBar` | Bottom bar with row counts and sum/avg/min/max of selected cells |
 | `rangeSelection` | Drag or Shift+click to select a block of cells (when off, only one cell is focused) |
 | `fillHandle` | Small square on a selected range that you drag to copy or extend values |
@@ -252,6 +253,7 @@ columns: [
 | `toolbar` | `true` | Top toolbar. `true` shows every item; an object shows only the items set to `true`: `quickFilter`, `find`, `undoRedo`, `expandCollapse`, `export`, `panels` |
 | `groupPanel` | `true` | Group-by drop bar |
 | `floatingFilters` | `true` | Filter inputs under the headers |
+| `filterButtons` | `false` | A funnel button on each column header. It opens that column's filter box and is highlighted while the column is filtered. Often paired with `floatingFilters: false` |
 | `statusBar` | `true` | Bottom status bar |
 | `sideBar` | `false` | `true` = available but closed, `'open'` = open at start |
 | `contextMenu` | `true` | Right-click menu |
@@ -302,6 +304,7 @@ the sort. From code: `grid.setSort([{ id: 'age', dir: 'desc' }, { id: 'name', di
 ### Filtering
 
 - **Column filters.** Open from the funnel in the column menu, or from the Filters tab of the side bar.
+  With `filterButtons: true` every column header also shows a funnel button that opens the same filter box.
   - *Text:* contains, equals, starts with, and so on.
   - *Number:* =, ≠, >, ≥, <, ≤, between, blank.
   - *Date:* on, before, after, between.
@@ -605,6 +608,8 @@ The demo has eight tabs:
 - **Models**: prefix, title, version, author, last updated date, model status, and view, edit, and download icons.
 - **Classes**: class name, parent class, BKM, model status, updated by, last updated date, and view and edit icons.
 - **Properties**: property code, BKM, property type, source and destination class, cardinality, model status, last updated date, and view and edit icons.
+- **Filter button**: an accounts table with a funnel button on every column header. Click it to build that
+  column's filter in a box: a condition for text, number and date columns, or a checkbox list.
 - **Advanced filter**: a short accounts table with one expression for the whole grid, for example `[Country] = "USA" AND [Status] = "Open"`, plus a builder for AND/OR groups.
 
 The grids are also exposed as `window.simpleGrid`, `window.salesGrid`, `window.modelsGrid`, `window.classesGrid`, `window.propertiesGrid`, and `window.advGrid`, so you can try the API from the browser console.
