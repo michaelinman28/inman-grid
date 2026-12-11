@@ -1,5 +1,5 @@
 /*!
- * Inman Grid v1.10.0
+ * Inman Grid v1.11.0
  * A dependency-free JavaScript data grid written from scratch.
  * MIT License.
  *
@@ -575,6 +575,7 @@
     statusBar: true,
     toolbar: true, // true = all items, or { quickFilter, find, undoRedo, expandCollapse, export, panels }
     floatingFilters: true,
+    maxFilterConditions: 1, // above 1, a text, number or date filter box can add conditions joined by AND or OR
     filterButtons: false, // true: a funnel button on each column header that opens that column's filter box
     pagination: false,
     pageSize: 100,
@@ -1028,7 +1029,13 @@
         const parts = this._splitParts(col, v); // A list matches if any item does
         return parts ? parts.some((p) => m._set.has(this._setKey(col, p))) : m._set.has(this._setKey(col, v));
       }
-      if (m.type === 'text') {
+      // Text, number and date filters hold one or more conditions joined by AND or OR.
+      if (!m._conds) Object.defineProperty(m, '_conds', { value: this._activeConds(m), enumerable: false });
+      if (m._conds.length === 1) return this._matchCond(m.type, m._conds[0], v);
+      return m.join === 'or' ? m._conds.some((c) => this._matchCond(m.type, c, v)) : m._conds.every((c) => this._matchCond(m.type, c, v));
+    }
+    _matchCond(type, m, v) {
+      if (type === 'text') {
         const s = v == null ? '' : String(v).toLowerCase();
         const q = String(m.value == null ? '' : m.value).toLowerCase();
         switch (m.op) {
@@ -1044,7 +1051,7 @@
         return true;
       }
       let x, a, b;
-      if (m.type === 'number') {
+      if (type === 'number') {
         x = typeof v === 'number' ? v : v == null || v === '' ? null : Number(v);
         a = Number(m.value); b = Number(m.value2);
       } else {
@@ -3038,9 +3045,18 @@
     _isActiveModel(m) {
       if (!m) return false;
       if (m.type === 'set') return Array.isArray(m.values);
+      return this._activeConds(m).length > 0;
+    }
+    _isActiveCond(m) {
+      if (!m) return false;
       if (m.op === 'blank' || m.op === 'notBlank') return true;
       if (m.op === 'between') return m.value !== '' && m.value != null && m.value2 !== '' && m.value2 != null;
       return m.value !== '' && m.value != null;
+    }
+    // The conditions of a text, number or date filter that are filled in: the model itself is the first
+    // condition and model.conditions holds any others. Unfinished conditions are left out.
+    _activeConds(m) {
+      return [m].concat(Array.isArray(m.conditions) ? m.conditions : []).filter((c) => this._isActiveCond(c));
     }
     setFilter(colId, model, opts) {
       if (model && this._isActiveModel(model)) this.filters.set(colId, model);
@@ -3674,9 +3690,18 @@
         draw();
       } else {
         const ops = FILTER_OPS[col.filterType];
-        const sel = el('select', 'ig-input');
-        ops.forEach(([v, l]) => { const op = el('option', null, l); op.value = v; sel.appendChild(op); });
-        sel.value = model ? model.op : ops[0][0];
+        const max = Math.max(1, this.o.maxFilterConditions | 0);
+        const blankCond = () => ({ op: ops[0][0], value: '', value2: '' });
+        const copyCond = (c) => ({ op: c.op, value: c.value == null ? '' : c.value, value2: c.value2 == null ? '' : c.value2 });
+        // The conditions being edited. Any the box cannot show (above the limit) are dropped when it next applies.
+        const conds = model ? [copyCond(model)].concat((model.conditions || []).map(copyCond)).slice(0, max) : [blankCond()];
+        let join = model && model.join === 'or' ? 'or' : 'and';
+        const fire = () => {
+          const m = Object.assign({ type: col.filterType }, copyCond(conds[0]));
+          if (conds.length > 1) { m.join = join; m.conditions = conds.slice(1).map(copyCond); }
+          apply(m);
+        };
+        const deb = debounce(fire, 220);
         const mkIn = (ph, v) => {
           const i = el('input', 'ig-input');
           i.type = col.filterType === 'date' ? 'date' : col.filterType === 'number' ? 'number' : 'text';
@@ -3684,23 +3709,64 @@
           i.value = v == null ? '' : v;
           return i;
         };
-        const in1 = mkIn('Filter…', model && model.value), in2 = mkIn('To…', model && model.value2);
-        let w1 = null, w2 = null;
-        const sync = () => {
-          const op = sel.value;
-          w1.style.display = op === 'blank' || op === 'notBlank' ? 'none' : '';
-          w2.style.display = op === 'between' ? '' : 'none';
+        const body = el('div', 'ig-filter-conds');
+        const draw = (focusIndex) => {
+          body.innerHTML = '';
+          let focusEl = null;
+          conds.forEach((cond, i) => {
+            if (i > 0) { // AND / OR between conditions: one choice shared by all of them
+              const j = el('div', 'ig-filter-join');
+              j.setAttribute('role', 'group');
+              j.setAttribute('aria-label', 'Match');
+              [['and', 'AND'], ['or', 'OR']].forEach(([v, l]) => {
+                const b = el('button', 'ig-btn ig-btn-sm' + (join === v ? ' ig-active' : ''), l);
+                b.type = 'button';
+                b.setAttribute('aria-pressed', String(join === v));
+                b.addEventListener('click', () => { if (join === v) return; join = v; draw(); fire(); });
+                j.appendChild(b);
+              });
+              const rm = el('button', 'ig-btn ig-btn-sm ig-filter-remove', '×');
+              rm.type = 'button';
+              rm.title = 'Remove this condition';
+              rm.setAttribute('aria-label', 'Remove condition ' + (i + 1));
+              rm.addEventListener('click', () => { conds.splice(i, 1); draw(i - 1); fire(); });
+              j.appendChild(rm);
+              body.appendChild(j);
+            }
+            const sel = el('select', 'ig-input');
+            sel.setAttribute('aria-label', 'Condition ' + (i + 1));
+            ops.forEach(([v, l]) => { const op = el('option', null, l); op.value = v; sel.appendChild(op); });
+            sel.value = cond.op;
+            const in1 = mkIn('Filter…', cond.value), in2 = mkIn('To…', cond.value2);
+            const w1 = clearable(in1, () => { cond.value = ''; fire(); }), w2 = clearable(in2, () => { cond.value2 = ''; fire(); });
+            const sync = () => {
+              w1.style.display = cond.op === 'blank' || cond.op === 'notBlank' ? 'none' : '';
+              w2.style.display = cond.op === 'between' ? '' : 'none';
+            };
+            sel.addEventListener('change', () => { cond.op = sel.value; sync(); fire(); });
+            in1.addEventListener('input', () => { cond.value = in1.value; deb(); });
+            in2.addEventListener('input', () => { cond.value2 = in2.value; deb(); });
+            body.append(sel, w1, w2);
+            sync();
+            if (i === focusIndex) focusEl = cond.op === 'blank' || cond.op === 'notBlank' ? sel : in1;
+          });
+          if (conds.length < max) {
+            const add = el('button', 'ig-btn ig-btn-sm ig-filter-add', '+ Add condition');
+            add.type = 'button';
+            add.addEventListener('click', () => { conds.push(blankCond()); draw(conds.length - 1); });
+            body.appendChild(add);
+          }
+          if (focusEl) focusEl.focus();
+          // The box grows as conditions are added: keep its bottom edge on screen.
+          const pop = inPopup && this._popup && this._popup.el.contains(body) ? this._popup.el : null;
+          if (pop) {
+            const over = pop.getBoundingClientRect().bottom - (window.innerHeight - 8);
+            if (over > 0) pop.style.top = Math.max(8, pop.offsetTop - over) + 'px';
+          }
         };
-        const fire = () => { sync(); apply({ type: col.filterType, op: sel.value, value: in1.value, value2: in2.value }); };
-        const deb = debounce(fire, 220);
-        w1 = clearable(in1, fire);
-        w2 = clearable(in2, fire);
-        sel.addEventListener('change', fire);
-        in1.addEventListener('input', deb);
-        in2.addEventListener('input', deb);
-        wrap.append(sel, w1, w2);
-        sync();
-        if (inPopup) setTimeout(() => in1.focus(), 0);
+        wrap.appendChild(body);
+        draw();
+        if (inPopup) setTimeout(() => { const first = body.querySelector('input.ig-input'); if (first && first.offsetParent) first.focus(); else body.querySelector('select').focus(); }, 0);
       }
       const actions = el('div', 'ig-filter-actions');
       const clear = el('button', 'ig-btn ig-btn-sm', 'Clear');
@@ -3970,6 +4036,8 @@
       const onDown = (ev) => {
         if (p.contains(ev.target)) return;
         if (ignore && (ev.target === ignore || (ignore.contains && ignore.contains(ev.target)))) return;
+        // Remembered so a header filter button can tell that this press closed its own box.
+        this._popupClosed = { filterFor: (this._popup && this._popup.filterFor) || null, at: performance.now() };
         this._closePopup();
       };
       const onKey = (ev) => {
@@ -3997,7 +4065,6 @@
           this.advBuilderBtn.setAttribute('aria-expanded', 'false');
         }
       }
-      this._popupClosed = { filterFor: this._popup.filterFor || null, at: performance.now() };
       this._popup.off();
       this._popup.el.remove();
       this._popup = null;
@@ -4240,6 +4307,6 @@
   InmanGrid.aggregates = AGGS;
   InmanGrid.sparkline = sparklineSvg;
   InmanGrid.chartSvg = chartSvg;
-  InmanGrid.version = '1.10.0';
+  InmanGrid.version = '1.11.0';
   global.InmanGrid = InmanGrid;
 })(typeof window !== 'undefined' ? window : this);

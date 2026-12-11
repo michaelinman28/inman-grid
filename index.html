@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Inman Grid Demo</title>
-  <link rel="stylesheet" href="inman-grid.css?v=1.10.0">
+  <link rel="stylesheet" href="inman-grid.css?v=1.11.0">
   <!-- Tailwind styles the Models, Classes and Properties tabs. The grid itself only needs inman-grid.css.
        Tailwind's base reset (preflight) is left out so it cannot change the grid or the other tabs. -->
   <script>
@@ -434,6 +434,7 @@
             <li><b>Account, Country, Status:</b> a checkbox list of the values in the column, with a search box</li>
             <li><b>Balance:</b> a number condition such as greater than or between</li>
             <li><b>Opened:</b> a date condition such as before, after or between</li>
+            <li><b>Several conditions:</b> in the Customer, Balance and Opened boxes, press <b>+ Add condition</b> for up to four, then choose <b>AND</b> (a row must meet all of them) or <b>OR</b> (any one is enough). The <b>×</b> beside AND / OR removes a condition</li>
             <li><b>Highlighted funnel:</b> the column has a filter on. Open the box again to change it, or press <b>Clear</b> to remove it</li>
             <li><b>Closing the box:</b> press <b>Close</b>, press Esc, click outside it, or click the funnel again</li>
           </ul>
@@ -451,6 +452,7 @@
   ],
   rows,
   filterButtons: true,     // the funnel button on each header
+  maxFilterConditions: 4,  // up to four conditions per column, joined by AND or OR
   floatingFilters: false,  // no filter boxes under the headers
 });</pre>
         </div>
@@ -486,13 +488,13 @@
     </form>
   </dialog>
 
-  <script src="inman-grid.js?v=1.10.0"></script>
+  <script src="inman-grid.js?v=1.11.0"></script>
   <script>
   (function () {
     'use strict';
     // The demo needs the matching library version. A cached older inman-grid.js would otherwise
     // break the page, so say so plainly instead of failing silently.
-    const NEEDED = '1.10.0';
+    const NEEDED = '1.11.0';
     if (typeof InmanGrid === 'undefined' || InmanGrid.version !== NEEDED) {
       const msg = document.createElement('div');
       msg.setAttribute('role', 'alert');
@@ -1357,7 +1359,8 @@
 
     // ---------- Filter button example ----------
     // The same accounts as the Advanced filter example. Each header has a funnel button that opens a
-    // filter box for its column (filterButtons: true).
+    // filter box for its column (filterButtons: true). A text, number or date box can hold up to four
+    // conditions joined by AND or OR (maxFilterConditions: 4).
     const fbColumns = [
       { field: 'customer', header: 'Customer', width: 180 },
       { field: 'account', header: 'Account', width: 140, filter: 'set' },
@@ -1371,7 +1374,7 @@
       if (fb) return;
       fb = new InmanGrid('#fbGrid', {
         columns: fbColumns, rows: accountRows.map((r) => Object.assign({}, r)), rowId: (r) => r.id, theme,
-        filterButtons: true, floatingFilters: false, groupPanel: false, toolbar: false,
+        filterButtons: true, maxFilterConditions: 4, floatingFilters: false, groupPanel: false, toolbar: false,
         sideBar: false, columnMenu: false, contextMenu: false, rangeSelection: false,
         fillHandle: false, readOnly: true, statusBar: true,
       });

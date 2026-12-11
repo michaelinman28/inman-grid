@@ -344,6 +344,10 @@
 .ig-set-item .ig-set-count { color: var(--ig-muted); font-size: 11px; }
 .ig-set-more { color: var(--ig-muted); font-size: 11px; padding: 4px 8px; }
 .ig-filter-actions { display: flex; justify-content: flex-end; gap: 6px; }
+.ig-filter-conds { display: flex; flex-direction: column; gap: 6px; max-height: 60vh; overflow-y: auto; }
+.ig-filter-join { display: flex; align-items: center; gap: 4px; margin-top: 2px; padding-top: 8px; border-top: 1px solid var(--ig-border); }
+.ig-filter-join .ig-filter-remove { margin-left: auto; width: 26px; padding: 0; font-size: 15px; line-height: 1; }
+.ig-filter-add { align-self: flex-start; }
 
 /* ---------- advanced filter ---------- */
 .ig-adv {
