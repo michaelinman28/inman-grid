@@ -334,10 +334,10 @@
             <li><b>Class Name</b> and <b>Parent Class:</b> a class and the class it inherits from. A blank parent is a root class</li>
             <li><b>Grouping:</b> starts off, with no group bar and a flat list. Turning it on shows the bar and groups by <b>Parent Class</b></li>
             <li><b>BKM:</b> the ontology name, <b>Minimal Financial Services Ontology</b>, on every class. Its funnel opens a checkbox list, the same filter as Parent Class and Model Status</li>
-            <li><b>Model Version:</b> the version of the model the class was added in. A class added in 1.0 is also part of 1.1</li>
+            <li><b>Model Version:</b> the one version of the model this class belongs to. Each version has its own set of classes, so a class kept from 1.0 appears again as a separate 1.1 row</li>
             <li><b>Filter:</b> click the funnel on a column header to open a filter box for that column. The funnel turns blue while the column is filtered</li>
             <li><b>Table / Cards:</b> switch between the grid and one card per class. Click a row or a card to open that class in a floating form, which you can drag by its header. In card view a search box filters the cards by any word on them, and its × clears the search</li>
-            <li><b>Data Properties</b> and <b>Object Properties:</b> how many properties of each type have this class as their source class, counted from the Properties tab. Inherited properties are not counted</li>
+            <li><b>Data Properties</b> and <b>Object Properties:</b> how many properties of each type, in the same model version, have this class as their source class, counted from the Properties tab. Inherited properties are not counted</li>
             <li><b>☰ Columns:</b> tick or untick a column to show or hide it, in the table and on the cards</li>
             <li><b>Model Status:</b> Draft, In review, Published, or Retired</li>
             <li><b>Updated By</b> and <b>Last Updated Date:</b> who last changed the class, newest first</li>
@@ -350,7 +350,7 @@
   { field: 'name',    header: 'Class Name', flex: 1, minWidth: 180 },
   { field: 'parent',  header: 'Parent Class', width: 170, filter: 'set' },
   { field: 'bkm',     header: 'BKM', width: 200, filter: 'set' },
-  { field: 'addedIn', header: 'Model Version', width: 150, filter: 'set', comparator: cmpVersion },
+  { field: 'modelVersion', header: 'Model Version', width: 150, filter: 'set', comparator: cmpVersion },
   { field: 'dataProperties',   header: 'Data Properties', type: 'number', width: 150 },
   { field: 'objectProperties', header: 'Object Properties', type: 'number', width: 160 },
   { field: 'status',  header: 'Model Status', width: 150, filter: 'set' },
@@ -393,7 +393,7 @@
           <ul class="m-0 pl-[18px] text-[13px] text-muted">
             <li><b>Property Code:</b> the local name, such as <b>ownsAccount</b></li>
             <li><b>BKM:</b> the ontology name, <b>Minimal Financial Services Ontology</b>, on every property. Its funnel opens a checkbox list, the same filter as Property Type and Model Status</li>
-            <li><b>Model Version:</b> the version of the model the property was added in. A property added in 1.0 is also part of 1.1</li>
+            <li><b>Model Version:</b> the one version of the model this property belongs to. Each version has its own set of properties, so a property kept from 1.0 appears again as a separate 1.1 row</li>
             <li><b>Filter:</b> click the funnel on a column header to open a filter box for that column. The funnel turns blue while the column is filtered</li>
             <li><b>Table / Cards:</b> switch between the grid and one card per property. Click a row or a card to open that property in a floating form, which you can drag by its header. In card view a search box filters the cards by any word on them, and its × clears the search</li>
             <li><b>Property Type:</b> Object or Data</li>
@@ -411,7 +411,7 @@
 <pre class="m-0 overflow-auto rounded-lg border border-line bg-card px-3.5 py-3 font-mono text-xs leading-[1.55] text-ink">columns: [
   { field: 'code',        header: 'Property Code', width: 160 },
   { field: 'bkm',         header: 'BKM', width: 200, filter: 'set' },
-  { field: 'addedIn',     header: 'Model Version', width: 150, filter: 'set', comparator: cmpVersion },
+  { field: 'modelVersion', header: 'Model Version', width: 150, filter: 'set', comparator: cmpVersion },
   { field: 'type',        header: 'Property Type', width: 150, filter: 'set' },
   { field: 'source',      header: 'Source Class', width: 160, filter: 'set' },
   { field: 'destination', header: 'Destination Class', width: 170, filter: 'set' },
@@ -995,22 +995,27 @@
     }, true);
 
     // ---------- Classes example ----------
-    // addedIn is the model version a class or property first appears in, shown as the Model Version
-    // column on the Classes and Properties tabs. The counts on the Models
-    // tab use it: version 1.0 holds everything added in 1.0, version 1.1 holds that plus what 1.1 adds.
+    // Every class and property belongs to exactly one model version (modelVersion), so each version
+    // of the model has its own complete set of rows. Version 1.1 repeats the classes and properties
+    // of 1.0 and adds Savings Account and timestamp. The counts on the Models tab are worked out from this.
     const classRows = [
-      { id: 1, name: 'Party', parent: '', bkm: 'Minimal Financial Services Ontology', addedIn: '1.0', status: 'Published', updatedBy: 'Avery Chen', updated: '2026-09-15' },
-      { id: 2, name: 'Customer', parent: 'Party', bkm: 'Minimal Financial Services Ontology', addedIn: '1.0', status: 'Published', updatedBy: 'Avery Chen', updated: '2026-09-15' },
-      { id: 3, name: 'Financial Account', parent: '', bkm: 'Minimal Financial Services Ontology', addedIn: '1.0', status: 'Published', updatedBy: 'Avery Chen', updated: '2026-09-18' },
-      { id: 4, name: 'Checking Account', parent: 'Financial Account', bkm: 'Minimal Financial Services Ontology', addedIn: '1.0', status: 'Published', updatedBy: 'Sam Okafor', updated: '2026-10-02' },
-      { id: 5, name: 'Savings Account', parent: 'Financial Account', bkm: 'Minimal Financial Services Ontology', addedIn: '1.1', status: 'In review', updatedBy: 'Jordan Patel', updated: '2026-12-03' },
-      { id: 6, name: 'Transaction', parent: '', bkm: 'Minimal Financial Services Ontology', addedIn: '1.0', status: 'Published', updatedBy: 'Riley Novak', updated: '2026-09-20' },
+      { id: 1, name: 'Party', parent: '', bkm: 'Minimal Financial Services Ontology', modelVersion: '1.0', status: 'Published', updatedBy: 'Avery Chen', updated: '2026-09-15' },
+      { id: 2, name: 'Customer', parent: 'Party', bkm: 'Minimal Financial Services Ontology', modelVersion: '1.0', status: 'Published', updatedBy: 'Avery Chen', updated: '2026-09-15' },
+      { id: 3, name: 'Financial Account', parent: '', bkm: 'Minimal Financial Services Ontology', modelVersion: '1.0', status: 'Published', updatedBy: 'Avery Chen', updated: '2026-09-18' },
+      { id: 4, name: 'Checking Account', parent: 'Financial Account', bkm: 'Minimal Financial Services Ontology', modelVersion: '1.0', status: 'Published', updatedBy: 'Sam Okafor', updated: '2026-10-02' },
+      { id: 5, name: 'Transaction', parent: '', bkm: 'Minimal Financial Services Ontology', modelVersion: '1.0', status: 'Published', updatedBy: 'Riley Novak', updated: '2026-09-20' },
+      { id: 6, name: 'Party', parent: '', bkm: 'Minimal Financial Services Ontology', modelVersion: '1.1', status: 'In review', updatedBy: 'Jordan Patel', updated: '2026-11-18' },
+      { id: 7, name: 'Customer', parent: 'Party', bkm: 'Minimal Financial Services Ontology', modelVersion: '1.1', status: 'In review', updatedBy: 'Jordan Patel', updated: '2026-11-18' },
+      { id: 8, name: 'Financial Account', parent: '', bkm: 'Minimal Financial Services Ontology', modelVersion: '1.1', status: 'In review', updatedBy: 'Jordan Patel', updated: '2026-11-20' },
+      { id: 9, name: 'Checking Account', parent: 'Financial Account', bkm: 'Minimal Financial Services Ontology', modelVersion: '1.1', status: 'In review', updatedBy: 'Jordan Patel', updated: '2026-11-20' },
+      { id: 10, name: 'Savings Account', parent: 'Financial Account', bkm: 'Minimal Financial Services Ontology', modelVersion: '1.1', status: 'In review', updatedBy: 'Jordan Patel', updated: '2026-12-03' },
+      { id: 11, name: 'Transaction', parent: '', bkm: 'Minimal Financial Services Ontology', modelVersion: '1.1', status: 'In review', updatedBy: 'Jordan Patel', updated: '2026-11-24' },
     ];
     const classColumns = [
       { field: 'name', header: 'Class Name', flex: 1, minWidth: 180 },
       { field: 'parent', header: 'Parent Class', width: 170, filter: 'set' },
       { field: 'bkm', header: 'BKM', width: 210, filter: 'set' },
-      { field: 'addedIn', header: 'Model Version', width: 150, filter: 'set', comparator: cmpVersion },
+      { field: 'modelVersion', header: 'Model Version', width: 150, filter: 'set', comparator: cmpVersion },
       { field: 'dataProperties', header: 'Data Properties', type: 'number', width: 150 },
       { field: 'objectProperties', header: 'Object Properties', type: 'number', width: 160 },
       { field: 'status', header: 'Model Status', width: 150, filter: 'set',
@@ -1056,18 +1061,24 @@
 
     // ---------- Properties example ----------
     const propertyRows = [
-      { id: 1, code: 'ownsAccount', bkm: 'Minimal Financial Services Ontology', type: 'Object', cardinality: '0..*', source: 'Customer', destination: 'Financial Account', dataType: '', addedIn: '1.0', status: 'Published', updated: '2026-09-15' },
-      { id: 2, code: 'hasTransaction', bkm: 'Minimal Financial Services Ontology', type: 'Object', cardinality: '0..*', source: 'Financial Account', destination: 'Transaction', dataType: '', addedIn: '1.0', status: 'Published', updated: '2026-09-20' },
-      { id: 3, code: 'accountNumber', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Financial Account', destination: '', dataType: 'string', addedIn: '1.0', status: 'Published', updated: '2026-09-18' },
-      { id: 4, code: 'balance', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Financial Account', destination: '', dataType: 'decimal', addedIn: '1.0', status: 'Published', updated: '2026-09-18' },
-      { id: 5, code: 'amount', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Transaction', destination: '', dataType: 'decimal', addedIn: '1.0', status: 'Published', updated: '2026-09-20' },
-      { id: 6, code: 'currency', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Transaction', destination: '', dataType: 'string', addedIn: '1.0', status: 'Published', updated: '2026-09-20' },
-      { id: 7, code: 'timestamp', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Transaction', destination: '', dataType: 'dateTime', addedIn: '1.1', status: 'In review', updated: '2026-12-03' },
+      { id: 1, code: 'ownsAccount', bkm: 'Minimal Financial Services Ontology', type: 'Object', cardinality: '0..*', source: 'Customer', destination: 'Financial Account', dataType: '', modelVersion: '1.0', status: 'Published', updated: '2026-09-15' },
+      { id: 2, code: 'hasTransaction', bkm: 'Minimal Financial Services Ontology', type: 'Object', cardinality: '0..*', source: 'Financial Account', destination: 'Transaction', dataType: '', modelVersion: '1.0', status: 'Published', updated: '2026-09-20' },
+      { id: 3, code: 'accountNumber', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Financial Account', destination: '', dataType: 'string', modelVersion: '1.0', status: 'Published', updated: '2026-09-18' },
+      { id: 4, code: 'balance', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Financial Account', destination: '', dataType: 'decimal', modelVersion: '1.0', status: 'Published', updated: '2026-09-18' },
+      { id: 5, code: 'amount', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Transaction', destination: '', dataType: 'decimal', modelVersion: '1.0', status: 'Published', updated: '2026-09-20' },
+      { id: 6, code: 'currency', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Transaction', destination: '', dataType: 'string', modelVersion: '1.0', status: 'Published', updated: '2026-09-20' },
+      { id: 7, code: 'ownsAccount', bkm: 'Minimal Financial Services Ontology', type: 'Object', cardinality: '0..*', source: 'Customer', destination: 'Financial Account', dataType: '', modelVersion: '1.1', status: 'In review', updated: '2026-11-18' },
+      { id: 8, code: 'hasTransaction', bkm: 'Minimal Financial Services Ontology', type: 'Object', cardinality: '0..*', source: 'Financial Account', destination: 'Transaction', dataType: '', modelVersion: '1.1', status: 'In review', updated: '2026-11-24' },
+      { id: 9, code: 'accountNumber', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Financial Account', destination: '', dataType: 'string', modelVersion: '1.1', status: 'In review', updated: '2026-11-20' },
+      { id: 10, code: 'balance', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Financial Account', destination: '', dataType: 'decimal', modelVersion: '1.1', status: 'In review', updated: '2026-11-20' },
+      { id: 11, code: 'amount', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Transaction', destination: '', dataType: 'decimal', modelVersion: '1.1', status: 'In review', updated: '2026-11-24' },
+      { id: 12, code: 'currency', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Transaction', destination: '', dataType: 'string', modelVersion: '1.1', status: 'In review', updated: '2026-11-24' },
+      { id: 13, code: 'timestamp', bkm: 'Minimal Financial Services Ontology', type: 'Data', cardinality: '1', source: 'Transaction', destination: '', dataType: 'dateTime', modelVersion: '1.1', status: 'In review', updated: '2026-12-03' },
     ];
     const propertyColumns = [
       { field: 'code', header: 'Property Code', width: 160 },
       { field: 'bkm', header: 'BKM', width: 200, filter: 'set' },
-      { field: 'addedIn', header: 'Model Version', width: 150, filter: 'set', comparator: cmpVersion },
+      { field: 'modelVersion', header: 'Model Version', width: 150, filter: 'set', comparator: cmpVersion },
       { field: 'type', header: 'Property Type', width: 150, filter: 'set' },
       { field: 'source', header: 'Source Class', width: 160, filter: 'set' },
       { field: 'destination', header: 'Destination Class', width: 180, filter: 'set' },
@@ -1116,13 +1127,13 @@
     // Worked out from the rows above, so they stay right when classes or properties are added.
     const countOf = (rows, test) => rows.filter(test).length;
     modelRows.forEach((m) => {
-      const inModel = (r) => r.bkm === m.title && cmpVersion(r.addedIn, m.version) <= 0;
+      const inModel = (r) => r.bkm === m.title && r.modelVersion === m.version; // a row belongs to one version only
       m.classes = countOf(classRows, inModel);
       m.dataProperties = countOf(propertyRows, (p) => inModel(p) && p.type === 'Data');
       m.objectProperties = countOf(propertyRows, (p) => inModel(p) && p.type === 'Object');
     });
     classRows.forEach((c) => {
-      const own = (p) => p.bkm === c.bkm && p.source === c.name; // inherited properties are not counted
+      const own = (p) => p.bkm === c.bkm && p.modelVersion === c.modelVersion && p.source === c.name; // same model version; inherited properties are not counted
       c.dataProperties = countOf(propertyRows, (p) => own(p) && p.type === 'Data');
       c.objectProperties = countOf(propertyRows, (p) => own(p) && p.type === 'Object');
     });
