@@ -271,7 +271,8 @@
         <div class="rounded-lg border border-line bg-card px-3.5 py-3">
           <h3 class="m-0 mb-1.5 text-sm font-semibold text-ink">What this example shows</h3>
           <ul class="m-0 pl-[18px] text-[13px] text-muted">
-            <li><b>Prefix, Title, Author:</b> text columns. Author and model status use a checkbox filter (<b>All</b>)</li>
+            <li><b>Prefix, Title, Author:</b> Title is a text column. Prefix, Author and Model Status filter with a checkbox list</li>
+            <li><b>Filter:</b> click the funnel on a column header to open a filter box for that column. The funnel turns blue while the column is filtered</li>
             <li>Two versions of <b>Minimal Financial Services Ontology</b>: <b>1.0</b> Published and <b>1.1</b> In review</li>
             <li><b>Version:</b> sorts as a version (1.10 comes after 1.9), including a <kbd class="rounded border border-line bg-page px-1 font-mono text-xs text-ink">-beta</kbd> suffix</li>
             <li><b>Table / Cards:</b> switch between the grid and one card per model. Click a row or a card to open that model in a floating form, which you can drag by its header. In card view a search box filters the cards by any word on them, and its × clears the search</li>
@@ -332,7 +333,8 @@
           <ul class="m-0 pl-[18px] text-[13px] text-muted">
             <li><b>Class Name</b> and <b>Parent Class:</b> a class and the class it inherits from. A blank parent is a root class</li>
             <li><b>Grouping:</b> starts off, with no group bar and a flat list. Turning it on shows the bar and groups by <b>Parent Class</b></li>
-            <li><b>BKM:</b> the ontology name, <b>Minimal Financial Services Ontology</b>, on every class. <b>All</b> opens a checkbox list, the same filter as Parent Class and Model Status</li>
+            <li><b>BKM:</b> the ontology name, <b>Minimal Financial Services Ontology</b>, on every class. Its funnel opens a checkbox list, the same filter as Parent Class and Model Status</li>
+            <li><b>Filter:</b> click the funnel on a column header to open a filter box for that column. The funnel turns blue while the column is filtered</li>
             <li><b>Table / Cards:</b> switch between the grid and one card per class. Click a row or a card to open that class in a floating form, which you can drag by its header. In card view a search box filters the cards by any word on them, and its × clears the search</li>
             <li><b>Data Properties</b> and <b>Object Properties:</b> how many properties of each type have this class as their source class, counted from the Properties tab. Inherited properties are not counted</li>
             <li><b>☰ Columns:</b> tick or untick a column to show or hide it, in the table and on the cards</li>
@@ -388,7 +390,8 @@
           <h3 class="m-0 mb-1.5 text-sm font-semibold text-ink">What this example shows</h3>
           <ul class="m-0 pl-[18px] text-[13px] text-muted">
             <li><b>Property Code:</b> the local name, such as <b>ownsAccount</b></li>
-            <li><b>BKM:</b> the ontology name, <b>Minimal Financial Services Ontology</b>, on every property. <b>All</b> opens a checkbox list, the same filter as Property Type and Model Status</li>
+            <li><b>BKM:</b> the ontology name, <b>Minimal Financial Services Ontology</b>, on every property. Its funnel opens a checkbox list, the same filter as Property Type and Model Status</li>
+            <li><b>Filter:</b> click the funnel on a column header to open a filter box for that column. The funnel turns blue while the column is filtered</li>
             <li><b>Table / Cards:</b> switch between the grid and one card per property. Click a row or a card to open that property in a floating form, which you can drag by its header. In card view a search box filters the cards by any word on them, and its × clears the search</li>
             <li><b>Property Type:</b> Object or Data</li>
             <li><b>Source Class</b> and <b>Destination Class:</b> the two classes an object property connects. A data property has no destination class</li>
@@ -962,6 +965,7 @@
         columns: modelColumns, rows: modelRows, rowId: (r) => r.id, theme,
         toolbar: { quickFilter: true }, groupPanel: false, sideBar: false, statusBar: true,
         columnMenu: false, contextMenu: false, rangeSelection: false, fillHandle: false, readOnly: true,
+        filterButtons: true, floatingFilters: false, // a funnel on each header instead of filter boxes under it
       });
       window.modelsGrid = models;
       models.on('rowClicked', (e) => openRecord('model', e.data)); // a click on a row opens its form
@@ -1017,6 +1021,7 @@
         columns: classColumns, rows: classRows, rowId: (r) => r.id, theme,
         toolbar: { quickFilter: true }, groupPanel: false, groupBy: [], groupDefaultExpanded: 1, sideBar: false, statusBar: true,
         columnMenu: false, contextMenu: false, rangeSelection: false, fillHandle: false, readOnly: true,
+        filterButtons: true, floatingFilters: false,
       });
       window.classesGrid = classes;
       classes.on('rowClicked', (e) => openRecord('class', e.data)); // a click on a row opens its form
@@ -1074,6 +1079,7 @@
         columns: propertyColumns, rows: propertyRows, rowId: (r) => r.id, theme,
         toolbar: { quickFilter: true }, groupPanel: false, groupBy: [], groupDefaultExpanded: 1, sideBar: false, statusBar: true,
         columnMenu: false, contextMenu: false, rangeSelection: false, fillHandle: false, readOnly: true,
+        filterButtons: true, floatingFilters: false,
       });
       window.propertiesGrid = properties;
       properties.on('rowClicked', (e) => openRecord('property', e.data)); // a click on a row opens its form
